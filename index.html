@@ -689,6 +689,78 @@ th{font-weight:700}
  .login-container .login-box{opacity:1!important;visibility:visible!important;transform:none!important}
 }
 
+
+/* ADAPTACIÓN MÓVIL NER: login, animación y panel */
+@supports (min-height:100svh){
+  .login-container{min-height:100svh;}
+  .app{min-height:100svh;}
+}
+@media(max-width:650px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden;}
+  .login-container{
+    min-height:100vh;min-height:100svh;
+    padding:22px 14px;
+    align-items:center;justify-content:center;
+  }
+  .login-container .login-box{
+    width:100%;max-width:420px;
+    padding:24px 20px;
+    border-radius:21px;
+    margin:auto;
+  }
+  .login-box .ner-logo-login{width:70px;height:70px;margin-bottom:10px;}
+  .login-box h1{font-size:clamp(21px,6vw,27px);margin-bottom:6px;}
+  .login-box p{font-size:14px;margin-bottom:18px;}
+  .login-box label{font-size:14px;}
+  .login-box input{
+    width:100%;min-width:0;
+    min-height:46px;
+    padding:12px 13px;
+    font-size:16px; /* evita zoom automático en Safari/iPhone */
+  }
+  .login-box .btn-primary{min-height:48px;font-size:16px;}
+  .na-santa-walker{width:clamp(145px,46vw,180px);max-width:52vw;}
+  .na-santa-walker.na-walk{
+    animation:naSantaEnterMobile 2.1s cubic-bezier(.2,.75,.25,1) forwards;
+  }
+  .na-santa-bag{width:clamp(65px,20vw,78px);height:auto;left:calc(50% + 24px);top:44%;}
+  .na-santa-burst{font-size:clamp(30px,10vw,46px);}
+  @keyframes naSantaEnterMobile{
+    0%{opacity:0;left:-190px;transform:translateY(-50%) rotate(-5deg)}
+    12%{opacity:1}
+    70%{transform:translateY(calc(-50% - 6px)) rotate(2deg)}
+    100%{opacity:1;left:calc(50% - 90px);transform:translateY(-50%) rotate(0)}
+  }
+
+  /* Panel y navegación */
+  .main{width:100%;margin-left:0;min-width:0;}
+  .sidebar{position:relative;top:auto;left:auto;bottom:auto;width:100%;height:auto;max-height:none;overflow:visible;}
+  .logo{padding:13px 12px;}
+  .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;}
+  .menu button{min-width:0;margin:0;padding:10px 8px;font-size:12px;line-height:1.25;text-align:center;overflow-wrap:anywhere;}
+  .topbar{padding:12px 14px;gap:8px;flex-wrap:wrap;align-items:flex-start;}
+  .topbar>div{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+  .content{padding:12px;}
+  .card{padding:14px;margin-bottom:13px;max-width:100%;overflow-x:auto;}
+  .stats,.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+  .stat{padding:13px;min-width:0;}
+  input,select,textarea{max-width:100%;min-width:0;font-size:16px;}
+  button{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+  table{display:block;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  img,svg,video,canvas{max-width:100%;}
+}
+@media(max-width:380px){
+  .login-container{padding:16px 10px;}
+  .login-container .login-box{padding:21px 16px;}
+  .menu{grid-template-columns:1fr 1fr;}
+  .content{padding:9px;}
+  .stats,.form-grid{grid-template-columns:1fr;}
+}
+@media(max-height:560px) and (max-width:900px){
+  .login-container{align-items:flex-start;overflow-y:auto;padding-top:14px;padding-bottom:14px;}
+  .login-container .login-box{margin:auto;}
+}
+
 </style>
 </head>
 
