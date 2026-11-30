@@ -9,6 +9,16 @@
     var burst=document.getElementById("naSantaBurst");
     if(!screen||!stage||!santa||!bag||!burst)return;
 
+    // El 3 de enero de 2027 vuelve automáticamente al login normal.
+    // La fecha se evalúa con el calendario local del dispositivo.
+    var hoy=new Date();
+    var fechaLocal=hoy.getFullYear()*10000+(hoy.getMonth()+1)*100+hoy.getDate();
+    if(fechaLocal>=20270103){
+      screen.classList.add("na-seasonal-off");
+      stage.classList.add("na-santa-finished");
+      return;
+    }
+
     if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       screen.classList.add("na-santa-ready");
       stage.classList.add("na-santa-finished");
