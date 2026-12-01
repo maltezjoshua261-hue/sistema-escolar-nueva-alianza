@@ -1861,7 +1861,7 @@ body[data-imprimiendo="expedienteIntegral"] .section:not(#expedienteIntegral){di
             </section>
 
             <!-- HISTÓRICO DE NOTAS 2026 -->
-            <section id="notasCiclo2026" class="section">
+            <section id="notasCiclo2026" class="section solo-director">
                 <div class="card">
                     <h2>📚 Notas de ciclo escolar 2026</h2>
                     <div class="notice">
@@ -4347,7 +4347,7 @@ function mostrarSeccion(id, boton){
         "estudiantes","docentes","asignaciones","horarios","reportes","reportesOficiales",
         "matricula","expediente","reporteMatricula","rendimiento",
         "evaluacionAcademica","perfilAcademico","planesMejora",
-        "consolidacionEvaluacion","historialAcademico","promocion","estadisticas",
+        "consolidacionEvaluacion","historialAcademico","notasCiclo2026","promocion","estadisticas",
         "cierreAnual","documentosOficiales","bitacora","reunionesAcuerdos",
         "configuracion"
     ];
@@ -8491,7 +8491,7 @@ async function NA_login(){
         "estudiantes","docentes","asignaciones","horarios","reportes","reportesOficiales",
         "matricula","expediente","reporteMatricula","rendimiento",
         "evaluacionAcademica","perfilAcademico","planesMejora",
-        "consolidacionEvaluacion","historialAcademico","promocion","estadisticas",
+        "consolidacionEvaluacion","historialAcademico","notasCiclo2026","promocion","estadisticas",
         "cierreAnual","documentosOficiales","bitacora","reunionesAcuerdos",
         "configuracion"
       ];
@@ -9097,7 +9097,7 @@ window.cargarCalificaciones=window.cargarCalificacionesFinal;
     "estudiantes","docentes","asignaciones","horarios",
     "reportes","reportesOficiales","matricula","expediente","reporteMatricula",
     "rendimiento","evaluacionAcademica","perfilAcademico","planesMejora",
-    "consolidacionEvaluacion","historialAcademico","promocion","estadisticas",
+    "consolidacionEvaluacion","historialAcademico","notasCiclo2026","promocion","estadisticas",
     "cierreAnual","documentosOficiales","bitacora","reunionesAcuerdos","configuracion"
   ];
 
@@ -9122,7 +9122,7 @@ window.cargarCalificaciones=window.cargarCalificacionesFinal;
     });
 
     if(!director){
-      const idsSoloDirector=["centroControl","dashboardAcademico","seguimiento","alertasPreventivas","estudiantes","docentes","asignaciones","horarios","reportes","reportesOficiales","matricula","expediente","reporteMatricula","rendimiento","evaluacionAcademica","perfilAcademico","planesMejora","consolidacionEvaluacion","historialAcademico","promocion","estadisticas","cierreAnual","documentosOficiales","bitacora","reunionesAcuerdos","configuracion"];
+      const idsSoloDirector=["centroControl","dashboardAcademico","seguimiento","alertasPreventivas","estudiantes","docentes","asignaciones","horarios","reportes","reportesOficiales","matricula","expediente","reporteMatricula","rendimiento","evaluacionAcademica","perfilAcademico","planesMejora","consolidacionEvaluacion","historialAcademico","notasCiclo2026","promocion","estadisticas","cierreAnual","documentosOficiales","bitacora","reunionesAcuerdos","configuracion"];
       idsSoloDirector.forEach(id=>{
         const sec=document.getElementById(id);
         if(sec){
@@ -9282,7 +9282,7 @@ body[data-na-rol="Docente"] .menu button[data-na-director-final="1"]{
     "estudiantes","docentes","asignaciones","horarios","reportes","reportesOficiales",
     "matricula","expediente","reporteMatricula","rendimiento",
     "evaluacionAcademica","perfilAcademico","planesMejora",
-    "consolidacionEvaluacion","historialAcademico","promocion","estadisticas",
+    "consolidacionEvaluacion","historialAcademico","notasCiclo2026","promocion","estadisticas",
     "cierreAnual","documentosOficiales","bitacora","reunionesAcuerdos",
     "configuracion"
   ];
