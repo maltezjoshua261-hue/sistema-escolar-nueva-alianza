@@ -772,6 +772,9 @@ body[data-imprimiendo="expedienteIntegral"] .section:not(#expedienteIntegral){di
             <button onclick="mostrarSeccion('calificaciones',this)">
                 📝 Calificaciones
             </button>
+            <button class="solo-director" onclick="mostrarSeccion('notasCiclo2026',this); prepararNotasCiclo2026();">
+                📚 Notas de ciclo escolar 2026
+            </button>
 
             <button class="solo-director" onclick="mostrarSeccion('reportes',this)">
                 📊 Reportes
@@ -1855,6 +1858,48 @@ body[data-imprimiendo="expedienteIntegral"] .section:not(#expedienteIntegral){di
 
                 </div>
 
+            </section>
+
+            <!-- HISTÓRICO DE NOTAS 2026 -->
+            <section id="notasCiclo2026" class="section">
+                <div class="card">
+                    <h2>📚 Notas de ciclo escolar 2026</h2>
+                    <div class="notice">
+                        Consulta histórica de Secundaria en el Campo, Centro Escolar Nueva Alianza (código 17683), de 7.º a 11.º grado.
+                        Los cortes III y IV se muestran según los padrones oficiales compartidos. Los cortes I y II y la nota final quedan pendientes hasta incorporar sus registros.
+                    </div>
+                    <div class="stats" id="notas2026Resumen">
+                        <div class="stat"><h3>Registros históricos</h3><strong>243</strong></div>
+                        <div class="stat"><h3>III corte</h3><strong>241</strong></div>
+                        <div class="stat"><h3>IV corte</h3><strong>232</strong></div>
+                        <div class="stat"><h3>Final anual</h3><strong>En espera</strong></div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="notas2026Grado">Grado</label>
+                            <select id="notas2026Grado" onchange="filtrarNotas2026()">
+                                <option value="SEPTIMO">7.º grado</option>
+                                <option value="OCTAVO">8.º grado</option>
+                                <option value="NOVENO">9.º grado</option>
+                                <option value="DÉCIMO">10.º grado</option>
+                                <option value="UNDÉCIMO">11.º grado</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="notas2026Buscar">Buscar estudiante o código</label>
+                            <input id="notas2026Buscar" type="search" placeholder="Escriba el nombre o código" oninput="filtrarNotas2026()">
+                        </div>
+                        <div class="form-group">
+                            <label for="notas2026Estudiante">Estudiante</label>
+                            <select id="notas2026Estudiante" onchange="mostrarDetalleNotas2026()">
+                                <option value="">Seleccione un estudiante</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="notas2026Detalle">
+                        <div class="notice">Seleccione el grado y luego el estudiante para consultar sus calificaciones por asignatura.</div>
+                    </div>
+                </div>
             </section>
 
             <!-- REPORTES -->
@@ -3760,7 +3805,7 @@ function aplicarPermisos(){
         "estudiantes","docentes","asignaciones","horarios","reportes","reportesOficiales",
         "matricula","expediente","reporteMatricula","rendimiento",
         "evaluacionAcademica","perfilAcademico","planesMejora",
-        "consolidacionEvaluacion","historialAcademico","promocion","estadisticas",
+        "consolidacionEvaluacion","historialAcademico","notasCiclo2026","promocion","estadisticas",
         "cierreAnual","documentosOficiales","bitacora","reunionesAcuerdos",
         "configuracion"
     ];
@@ -10121,6 +10166,73 @@ document.addEventListener("DOMContentLoaded",function(){
     if(anioAnterior)anioAnterior.value="2027";
     seleccionarCorteGrupo("III Corte");
 });
+</script>
+
+
+<script>
+/* HISTÓRICO DE CALIFICACIONES 2026 — SOLO CONSULTA */
+let NA_NOTAS_2026=null;
+const NA_NOTAS_2026_CARGA=["Matemática","Lengua y Literatura","Inglés","Ciencias Naturales","Química","Física","Biología","Historia","Geografía","Sociología","Economía","Filosofía","Valores y Prácticas","Taller de Arte y Cultura","Derechos de la Mujer"];
+function escaparNotas2026(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function prepararNotasCiclo2026(){
+ const detalle=document.getElementById("notas2026Detalle");
+ if(!detalle)return;
+ if(NA_NOTAS_2026){filtrarNotas2026();return;}
+ detalle.innerHTML='<div class="notice">Cargando el padrón histórico 2026…</div>';
+ try{
+  const resp=await fetch("historico/notas-secundaria-2026.json.gz.b64",{cache:"no-store"});
+  if(!resp.ok)throw new Error("No se pudo abrir el archivo histórico ("+resp.status+").");
+  const b64=(await resp.text()).trim();
+  const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  if(typeof DecompressionStream==="undefined")throw new Error("Este navegador no admite la lectura comprimida del archivo histórico. Actualice el navegador.");
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  NA_NOTAS_2026=JSON.parse(await new Response(stream).text());
+  filtrarNotas2026();
+ }catch(e){
+  console.error("Error al cargar notas históricas 2026:",e);
+  detalle.innerHTML='<div class="notice" style="border-left:4px solid #dc3545;">No se pudo cargar el histórico 2026. Verifique la conexión e intente actualizar la página.</div>';
+ }
+}
+function filtrarNotas2026(){
+ if(!NA_NOTAS_2026)return;
+ const grado=document.getElementById("notas2026Grado")?.value||"SEPTIMO";
+ const q=(document.getElementById("notas2026Buscar")?.value||"").trim().toUpperCase();
+ const lista=NA_NOTAS_2026.records.filter(r=>r[2]===grado&&(!q||(r[1]+" "+r[0]).toUpperCase().includes(q)));
+ const sel=document.getElementById("notas2026Estudiante");
+ const anterior=sel.value;
+ sel.innerHTML='<option value="">Seleccione un estudiante ('+lista.length+')</option>'+lista.map(r=>'<option value="'+escaparNotas2026(r[0])+'">'+escaparNotas2026(r[1])+' — '+escaparNotas2026(r[0])+(r[4]==="Retirado"?" (Retirado)":"")+'</option>').join("");
+ if(lista.some(r=>r[0]===anterior))sel.value=anterior;
+ if(sel.value)mostrarDetalleNotas2026();
+ else document.getElementById("notas2026Detalle").innerHTML='<div class="notice">Se encontraron '+lista.length+' estudiantes en este grado. Seleccione uno para ver sus notas.</div>';
+}
+function mostrarDetalleNotas2026(){
+ if(!NA_NOTAS_2026)return;
+ const codigo=document.getElementById("notas2026Estudiante")?.value;
+ const r=NA_NOTAS_2026.records.find(x=>x[0]===codigo);
+ const box=document.getElementById("notas2026Detalle");
+ if(!r){box.innerHTML='<div class="notice">Seleccione un estudiante para consultar sus calificaciones.</div>';return;}
+ const [id,nombre,grado,seccion,estado,iii,iv,promIII,promIV]=r;
+ const fmt=v=>(v===""||v===null||v===undefined)?"—":escaparNotas2026(v);
+ let filas="";
+ NA_NOTAS_2026.subjects.forEach((materia,i)=>{
+  const a=iii[i],b=iv[i];
+  if((a===""||a===null)&&(b===""||b===null))return;
+  filas+='<tr><td>'+escaparNotas2026(materia)+'</td><td>—</td><td>—</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td>—</td></tr>';
+ });
+ box.innerHTML=
+  '<div class="notice"><strong>'+escaparNotas2026(nombre)+'</strong><br>Código: '+escaparNotas2026(id)+' · '+escaparNotas2026(grado)+' grado, sección '+escaparNotas2026(seccion)+' · Estado en padrón: '+escaparNotas2026(estado)+'</div>'+
+  '<div class="stats" style="grid-template-columns:repeat(3,1fr);">'+
+   '<div class="stat"><h3>Promedio del III corte</h3><strong>'+fmt(promIII)+'</strong></div>'+
+   '<div class="stat"><h3>Promedio del IV corte</h3><strong>'+fmt(promIV)+'</strong></div>'+
+   '<div class="stat"><h3>Nota final anual</h3><strong>Pendiente</strong></div>'+
+  '</div>'+
+  '<div class="notice">Los promedios indicados corresponden a cada corte según el padrón. No son la nota final anual. La nota final se completará cuando estén disponibles los cuatro cortes.</div>'+
+  '<div class="table-container"><table><thead><tr><th>Asignatura</th><th>I corte</th><th>II corte</th><th>III corte</th><th>IV corte</th><th>Final</th></tr></thead><tbody>'+
+  (filas||'<tr><td colspan="6">No hay calificaciones por asignatura registradas para este estudiante en los cortes disponibles.</td></tr>')+
+  '</tbody></table></div>';
+}
 </script>
 
 </body>
