@@ -109,6 +109,16 @@ module.exports = async function studentPortal(req,res){
   const account=accounts[0];if(!account)return res.status(401).json({ok:false,message:'El nombre completo o el código no coinciden.'});
   const grades=await sql`SELECT a.nombre AS asignatura,e.semestre,e.corte,c.nota,c.actualizada_en FROM calificaciones c JOIN evaluaciones e ON e.id=c.evaluacion_id AND e.anio=2027 JOIN asignaturas a ON a.id=e.asignatura_id AND a.activa=true WHERE c.estudiante_id=${account.id} AND c.publicada=true ORDER BY a.nombre,e.corte`;
   const averages=await sql`SELECT a.nombre AS asignatura,ROUND(AVG(c.nota) FILTER(WHERE e.corte IN(1,2)),2) AS promedio_semestre_1,ROUND(AVG(c.nota) FILTER(WHERE e.corte IN(3,4)),2) AS promedio_semestre_2,CASE WHEN COUNT(DISTINCT e.corte)=4 THEN ROUND(AVG(c.nota),2) ELSE NULL END AS promedio_anual FROM calificaciones c JOIN evaluaciones e ON e.id=c.evaluacion_id AND e.anio=2027 JOIN asignaturas a ON a.id=e.asignatura_id AND a.activa=true WHERE c.estudiante_id=${account.id} AND c.publicada=true GROUP BY a.id,a.nombre ORDER BY a.nombre`;
-  return res.status(200).json({ok:true,student:{codigo_estudiante:account.codigo_estudiante,nombres:account.nombres,apellidos:account.apellidos,grado:account.grado,seccion:account.seccion},grades,averages});
+  // Histórico 2026: solo se devuelve el registro cuyo código coincide con la identidad ya verificada.
+  const getNotas2026=require('./notas-2026-data');
+  const historico=getNotas2026();
+  const registro2026=(historico.records||[]).find(r=>String(r[0]).trim().toUpperCase()===String(account.codigo_estudiante).trim().toUpperCase());
+  const historical2026=registro2026?{
+   anio:2026,grado:registro2026[2],seccion:registro2026[3],estado:registro2026[4],
+   subjects:historico.subjects||[],corteIII:registro2026[5]||[],corteIV:registro2026[6]||[],
+   promedioIII:registro2026[7]??null,promedioIV:registro2026[8]??null,
+   finalAnual:null
+  }:null;
+  return res.status(200).json({ok:true,student:{codigo_estudiante:account.codigo_estudiante,nombres:account.nombres,apellidos:account.apellidos,grado:account.grado,seccion:account.seccion},grades,averages,historical2026});
  }catch(error){console.error('student/teacher portal error',error&&error.message);return res.status(500).json({ok:false,message:'No se pudo procesar el portal en este momento.'});}
 };
