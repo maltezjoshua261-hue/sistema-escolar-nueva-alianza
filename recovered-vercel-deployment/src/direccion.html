@@ -12,20 +12,59 @@ body>*{position:relative;z-index:1}
 body::before{content:none!important;display:none!important}
 body{background-color:var(--bg,#f3f6fb)!important;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20760%20190%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23123e70%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M28%2068%20Q72%2046%20116%2068%20V151%20Q72%20129%2028%20151Z%22%2F%3E%3Cpath%20d%3D%22M116%2068%20Q160%2046%20204%2068%20V151%20Q160%20129%20116%20151Z%22%2F%3E%3Cpath%20d%3D%22M116%2068V151%22%2F%3E%3Cpath%20d%3D%22M45%2091l35%2018%2024-22M136%2091l25%2018%2025-22%22%20stroke%3D%22%2312aeb3%22%2F%3E%3Cpath%20d%3D%22M55%2027l61-19%2061%2019-61%2020z%22%20fill%3D%22%23123e70%22%2F%3E%3Cpath%20d%3D%22M75%2042v18q41%2025%2082%200V42%22%20stroke%3D%22%23123e70%22%2F%3E%3C%2Fg%3E%3Cg%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22800%22%3E%3Ctext%20x%3D%22238%22%20y%3D%22105%22%20font-size%3D%2294%22%20fill%3D%22%23123e70%22%20letter-spacing%3D%223%22%3ESINFO%3C%2Ftext%3E%3Ctext%20x%3D%22242%22%20y%3D%22157%22%20font-size%3D%2242%22%20fill%3D%22%2312aeb3%22%20letter-spacing%3D%222%22%3ENUEVA%20ALIANZA%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E")!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:min(88vw,760px) auto!important;background-attachment:scroll!important}
 @media(max-width:700px){body{background-size:96vw auto!important;background-position:center 58vh!important}}
-</style></head><body>
+.notice{padding:12px 14px;background:#eef4ff;border-left:4px solid #2457d6;border-radius:8px;margin:12px 0;color:#334155}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px}.stat h3{font-size:12px;color:var(--muted);margin:0 0 5px}.stat strong{font-size:22px}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}.form-group{min-width:0}.table-container{overflow:auto;margin-top:12px}.table-container table{min-width:620px}</style></head><body>
 <header><h1>SINFO Secundaria 2027</h1><p>Sistema de información escolar · Secundaria en el Campo</p></header>
 <main>
 <section id="login" class="card"><h2>Acceso de Dirección</h2><p class="muted">Panel privado para administrar la información académica.</p><div id="configMsg" class="status">Comprobando configuración de acceso…</div><form id="loginForm"><label for="pass">Contraseña de Dirección</label><input id="pass" type="password" autocomplete="current-password" required><div class="row" style="margin-top:12px"><button id="loginBtn">Entrar al sistema</button></div></form><p class="foot">La contraseña no se guarda en la base de datos. El acceso se valida en el servidor.</p><div class="status"><strong>Accesos rápidos</strong><p><a href="/docentes.html">Portal de docentes · registrar notas</a></p><p><a href="/consulta.html">Consulta de notas para estudiantes</a></p></div></section>
 <section id="app" class="hidden">
 <div class="row" style="justify-content:space-between;margin-bottom:12px"><div><h2 style="margin:0">Panel administrativo</h2><span class="muted">Año lectivo 2027</span></div><button id="logout" style="background:#475569">Cerrar sesión</button></div>
 <div class="grid"><div class="card"><div class="muted">Estudiantes activos</div><div id="total" class="metric">—</div></div><div class="card"><div class="muted">Año lectivo</div><div class="metric">2027</div></div><div class="card"><div class="muted">Estructura académica</div><div class="metric">4 cortes</div><div class="muted">2 semestres · promedio anual</div></div></div>
-<div class="tabs"><button class="active" data-tab="students">Estudiantes</button><button data-tab="subjects">Asignaturas</button><button data-tab="teachers">Docentes</button><button data-tab="assignments">Asignaciones</button><button data-tab="grades">Calificaciones</button><button data-tab="reports">Reportes</button></div>
+<div class="tabs"><button class="active" data-tab="students">Estudiantes</button><button data-tab="subjects">Asignaturas</button><button data-tab="teachers">Docentes</button><button data-tab="assignments">Asignaciones</button><button data-tab="grades">Calificaciones</button><button data-tab="reports">Reportes</button><button data-tab="notasCiclo2026">📚 Notas ciclo 2026</button></div>
 <section id="students" class="card"><h3>Registro de estudiantes</h3><p class="muted">Registra y administra estudiantes. No se cargan datos inventados.</p><form id="studentForm"><input id="sid" type="hidden"><div class="grid"><div><label>Código del estudiante</label><input id="code" required maxlength="40" placeholder="Ej. SEC-2027-001"></div><div><label>Nombres</label><input id="names" required maxlength="100"></div><div><label>Apellidos</label><input id="surnames" required maxlength="100"></div><div><label>Grado</label><select id="grade" required><option value="">Seleccionar</option><option value="7">7.º grado</option><option value="8">8.º grado</option><option value="9">9.º grado</option><option value="10">10.º grado</option><option value="11">11.º grado (histórico)</option></select></div><div><label>Sección</label><input id="section" maxlength="10" placeholder="A"></div></div><div class="row" style="margin-top:14px"><button id="saveStudent">Guardar estudiante</button><button type="button" id="cancelEdit" style="background:#64748b" class="hidden">Cancelar edición</button></div></form><div id="message" class="status hidden"></div><div class="row" style="margin:18px 0 10px"><div class="field"><label>Buscar por nombre o código</label><input id="search" placeholder="Escribe para filtrar…"></div><button id="refresh" style="align-self:end">Actualizar lista</button></div><div class="tablewrap"><table><thead><tr><th>Código</th><th>Estudiante</th><th>Grado</th><th>Sección</th><th>Acciones</th></tr></thead><tbody id="studentRows"><tr><td colspan="5">Inicia sesión para consultar.</td></tr></tbody></table></div></section>
 <section id="subjects" class="card hidden"><h3>Administrar asignaturas</h3><form id="subjectForm"><input id="subjectId" type="hidden"><div class="grid"><div><label>Nombre de asignatura</label><input id="subjectName" required maxlength="120"></div><div><label>Grado</label><select id="subjectGrade" required><option value="">Seleccionar</option><option value="7">7.º</option><option value="8">8.º</option><option value="9">9.º</option><option value="10">10.º</option><option value="11">11.º histórico</option></select></div></div><div class="row" style="margin-top:12px"><button>Guardar asignatura</button><button type="button" id="cancelSubject" class="hidden" style="background:#64748b">Cancelar</button></div></form><div id="subjectMessage" class="status hidden"></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Grado</th><th>Asignatura</th><th>Acciones</th></tr></thead><tbody id="subjectRows"></tbody></table></div></section>
 <section id="teachers" class="card hidden"><h3>Registro de docentes</h3><p class="muted">Gestión por Dirección; los docentes no necesitan cuenta de acceso al sistema.</p><form id="teacherForm"><input id="teacherId" type="hidden"><div class="grid"><div><label>Código docente</label><input id="teacherCode" required maxlength="40"></div><div><label>Nombres</label><input id="teacherNames" required maxlength="100"></div><div><label>Apellidos</label><input id="teacherSurnames" required maxlength="100"></div></div><div class="row" style="margin-top:12px"><button>Guardar docente</button><button type="button" id="cancelTeacher" class="hidden" style="background:#64748b">Cancelar</button></div></form><div id="teacherMessage" class="status hidden"></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Código</th><th>Docente</th><th>Acciones</th></tr></thead><tbody id="teacherRows"></tbody></table></div></section>
 <section id="assignments" class="card hidden"><h3>Asignar docentes</h3><form id="assignmentForm"><div class="grid"><div><label>Docente</label><select id="assignmentTeacher" required></select></div><div><label>Asignatura</label><select id="assignmentSubject" required></select></div><div><label>Sección (opcional)</label><input id="assignmentSection" maxlength="10" placeholder="A"></div></div><div class="row" style="margin-top:12px"><button>Crear asignación 2027</button></div></form><div id="assignmentMessage" class="status hidden"></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Grado</th><th>Asignatura</th><th>Docente</th><th>Sección</th><th>Acción</th></tr></thead><tbody id="assignmentRows"></tbody></table></div></section>
 <section id="grades" class="card hidden"><h3>Evaluaciones y calificaciones 2027</h3><p class="muted">Cortes 1–2: semestre 1. Cortes 3–4: semestre 2. Las notas se guardan como borrador hasta que Dirección las publique.</p><form id="evaluationForm"><div class="grid"><div><label>Asignatura</label><select id="evaluationSubject" required></select></div><div><label>Semestre</label><select id="evaluationSemester" required><option value="1">Semestre 1</option><option value="2">Semestre 2</option></select></div><div><label>Corte</label><select id="evaluationCut" required><option value="1">Corte 1</option><option value="2">Corte 2</option><option value="3">Corte 3</option><option value="4">Corte 4</option></select></div></div><div class="row" style="margin-top:12px"><button>Crear evaluación/corte</button></div></form><div id="evaluationMessage" class="status hidden"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><form id="gradeForm"><div class="grid"><div><label>Evaluación</label><select id="gradeEvaluation" required></select></div><div><label>Estudiante</label><select id="gradeStudent" required></select></div><div><label>Nota (0–100)</label><input id="gradeScore" type="number" min="0" max="100" step="0.01" required></div></div><div class="row" style="margin-top:12px"><button>Guardar nota como borrador</button></div></form><div id="gradeMessage" class="status hidden"></div><h4>Registro de notas</h4><div class="row" style="margin-bottom:10px"><div class="field"><label>Filtrar por estudiante o asignatura</label><input id="gradeSearch" placeholder="Buscar…"></div><button id="refreshGrades" style="align-self:end">Actualizar</button></div><div class="tablewrap"><table><thead><tr><th>Estudiante</th><th>Grado</th><th>Asignatura</th><th>Corte</th><th>Nota</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="gradeRows"></tbody></table></div></section>
-<section id="reports" class="card hidden"><h3>Reporte académico 2027</h3><p class="muted">Promedios por estudiante y asignatura. El promedio anual solo aparece cuando están registradas las cuatro notas de los cortes.</p><div class="row" style="margin-bottom:12px"><div class="field"><label>Buscar estudiante o asignatura</label><input id="reportSearch" placeholder="Nombre, código o asignatura…"></div><button id="refreshReports" style="align-self:end">Generar / actualizar</button></div><div id="reportMessage" class="status hidden"></div><div class="tablewrap"><table><thead><tr><th>Estudiante</th><th>Grado</th><th>Asignatura</th><th>Corte 1</th><th>Corte 2</th><th>Prom. S1</th><th>Corte 3</th><th>Corte 4</th><th>Prom. S2</th><th>Prom. anual</th></tr></thead><tbody id="reportRows"></tbody></table></div></section>
+<section id="reports" class="card hidden"><h3>Reporte académico 2027</h3><p class="muted">Promedios por estudiante y asignatura. El promedio anual solo aparece cuando están registradas las cuatro notas de los cortes.</p><div class="row" style="margin-bottom:12px"><div class="field"><label>Buscar estudiante o asignatura</label><input id="reportSearch" placeholder="Nombre, código o asignatura…"></div><button id="refreshReports" style="align-self:end">Generar / actualizar</button></div><div id="reportMessage" class="status hidden"></div><div class="tablewrap"><table><thead><tr><th>Estudiante</th><th>Grado</th><th>Asignatura</th><th>Corte 1</th><th>Corte 2</th><th>Prom. S1</th><th>Corte 3</th><th>Corte 4</th><th>Prom. S2</th><th>Prom. anual</th></tr></thead><tbody id="reportRows"></tbody></table></div><section id="notasCiclo2026" class="section solo-director">
+                <div class="card">
+                    <h2>📚 Notas de ciclo escolar 2026</h2>
+                    <div class="notice">
+                        Consulta histórica de Secundaria en el Campo, Centro Escolar Nueva Alianza (código 17683), de 7.º a 11.º grado.
+                        Los cortes III y IV se muestran según los padrones oficiales compartidos. Los cortes I y II y la nota final quedan pendientes hasta incorporar sus registros.
+                    </div>
+                    <div class="stats" id="notas2026Resumen">
+                        <div class="stat"><h3>Registros históricos</h3><strong>243</strong></div>
+                        <div class="stat"><h3>III corte</h3><strong>241</strong></div>
+                        <div class="stat"><h3>IV corte</h3><strong>232</strong></div>
+                        <div class="stat"><h3>Final anual</h3><strong>En espera</strong></div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="notas2026Grado">Grado</label>
+                            <select id="notas2026Grado" onchange="filtrarNotas2026()">
+                                <option value="SEPTIMO">7.º grado</option>
+                                <option value="OCTAVO">8.º grado</option>
+                                <option value="NOVENO">9.º grado</option>
+                                <option value="DÉCIMO">10.º grado</option>
+                                <option value="UNDÉCIMO">11.º grado</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="notas2026Buscar">Buscar estudiante o código</label>
+                            <input id="notas2026Buscar" type="search" placeholder="Escriba el nombre o código" oninput="filtrarNotas2026()">
+                        </div>
+                        <div class="form-group">
+                            <label for="notas2026Estudiante">Estudiante</label>
+                            <select id="notas2026Estudiante" onchange="mostrarDetalleNotas2026()">
+                                <option value="">Seleccione un estudiante</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="notas2026Detalle">
+                        <div class="notice">Seleccione el grado y luego el estudiante para consultar sus calificaciones por asignatura.</div>
+                    </div>
+                </div>
+            </section>
 </section>
 <p class="foot">SINFO Secundaria 2027 · Información académica privada. Mantén segura la contraseña de Dirección.</p>
 </main>
@@ -42,7 +81,7 @@ $('#studentForm').addEventListener('submit',async e=>{e.preventDefault();const p
 function resetForm(){$('#studentForm').reset();$('#sid').value='';$('#saveStudent').textContent='Guardar estudiante';$('#cancelEdit').classList.add('hidden')}
 $('#cancelEdit').onclick=resetForm;$('#refresh').onclick=loadStudents;$('#search').oninput=renderStudents;
 $('#studentRows').addEventListener('click',async e=>{const edit=e.target.dataset.edit,del=e.target.dataset.del,pinId=e.target.dataset.pin;if(pinId){const student=students.find(x=>x.id===pinId);if(!student)return;const pin=prompt('Crea un PIN privado de al menos 8 caracteres para '+student.nombres+' '+student.apellidos+'. Entrégalo directamente al estudiante.');if(pin===null)return;if(pin.length<8||pin.length>128){showMessage('El PIN debe tener entre 8 y 128 caracteres.',true);return;}const confirmPin=prompt('Repite el PIN para confirmar.');if(confirmPin!==pin){showMessage('Los PIN no coinciden. No se guardó ningún cambio.',true);return;}try{const r=await fetch('/api/student-portal',{method:'POST',headers:apiHeaders(),body:JSON.stringify({action:'set-pin',estudiante_id:pinId,pin})});const d=await r.json();if(!r.ok)throw Error(d.message||'No se pudo configurar el PIN');showMessage('Acceso privado configurado para '+student.nombres+'.');}catch(err){showMessage(err.message,true)}}if(edit){const s=students.find(x=>x.id===edit);if(!s)return;$('#sid').value=s.id;$('#code').value=s.codigo_estudiante;$('#names').value=s.nombres;$('#surnames').value=s.apellidos;$('#grade').value=s.grado;$('#section').value=s.seccion||'';$('#saveStudent').textContent='Guardar cambios';$('#cancelEdit').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}if(del&&confirm('¿Desactivar este estudiante? No se borrarán sus datos académicos.')){try{const r=await fetch('/api/students?id='+encodeURIComponent(del),{method:'DELETE',headers:apiHeaders()});const d=await r.json();if(!r.ok)throw Error(d.message||'No se pudo desactivar');showMessage('Estudiante desactivado.');await loadStudents()}catch(e){showMessage(e.message,true)}}});
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['students','subjects','teachers','assignments','grades','reports'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.tab));});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['students','subjects','teachers','assignments','grades','reports','notasCiclo2026'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='notasCiclo2026')prepararNotasCiclo2026();});
 $('#logout').onclick=()=>{directorPassword='';students=[];$('#app').classList.add('hidden');$('#login').classList.remove('hidden');$('#pass').value='';resetForm();};
 
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{...apiHeaders(),...(options.headers||{})}});const d=await r.json();if(!r.ok)throw Error(d.message||'Error de servidor');return d}
@@ -73,5 +112,67 @@ async function loadReports(){try{reports=(await api('/api/reports')).reports||[]
 function renderReports(){const q=$('#reportSearch').value.toLowerCase();const list=reports.filter(r=>(r.nombres+' '+r.apellidos+' '+r.codigo_estudiante+' '+r.asignatura).toLowerCase().includes(q));const val=n=>n===null||n===undefined?'—':Number(n).toFixed(2);$('#reportRows').innerHTML=list.length?list.map(r=>'<tr><td>'+esc(r.apellidos+', '+r.nombres)+'</td><td>'+r.grado+'º</td><td>'+esc(r.asignatura)+'</td><td>'+val(r.corte_1)+'</td><td>'+val(r.corte_2)+'</td><td>'+val(r.promedio_semestre_1)+'</td><td>'+val(r.corte_3)+'</td><td>'+val(r.corte_4)+'</td><td>'+val(r.promedio_semestre_2)+'</td><td><strong>'+val(r.promedio_anual)+'</strong></td></tr>').join(''):'<tr><td colspan="10">No hay registros para mostrar. Primero registra asignaturas y evaluaciones.</td></tr>'}
 $('#reportSearch').oninput=renderReports;$('#refreshReports').onclick=loadReports;
 
+let NA_NOTAS_2026=null;
+const NA_NOTAS_2026_CARGA=["Matemática","Lengua y Literatura","Inglés","Ciencias Naturales","Química","Física","Biología","Historia","Geografía","Sociología","Economía","Filosofía","Valores y Prácticas","Taller de Arte y Cultura","Derechos de la Mujer"];
+function escaparNotas2026(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function prepararNotasCiclo2026(){
+ const detalle=document.getElementById("notas2026Detalle");
+ if(!detalle)return;
+ if(NA_NOTAS_2026){filtrarNotas2026();return;}
+ detalle.innerHTML='<div class="notice">Cargando el padrón histórico 2026…</div>';
+ try{
+  const resp=await fetch("historico/notas-secundaria-2026.json.gz.b64",{cache:"no-store"});
+  if(!resp.ok)throw new Error("No se pudo abrir el archivo histórico ("+resp.status+").");
+  const b64=(await resp.text()).trim();
+  const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  if(typeof DecompressionStream==="undefined")throw new Error("Este navegador no admite la lectura comprimida del archivo histórico. Actualice el navegador.");
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  NA_NOTAS_2026=JSON.parse(await new Response(stream).text());
+  filtrarNotas2026();
+ }catch(e){
+  console.error("Error al cargar notas históricas 2026:",e);
+  detalle.innerHTML='<div class="notice" style="border-left:4px solid #dc3545;">No se pudo cargar el histórico 2026. Verifique la conexión e intente actualizar la página.</div>';
+ }
+}
+function filtrarNotas2026(){
+ if(!NA_NOTAS_2026)return;
+ const grado=document.getElementById("notas2026Grado")?.value||"SEPTIMO";
+ const q=(document.getElementById("notas2026Buscar")?.value||"").trim().toUpperCase();
+ const lista=NA_NOTAS_2026.records.filter(r=>r[2]===grado&&(!q||(r[1]+" "+r[0]).toUpperCase().includes(q)));
+ const sel=document.getElementById("notas2026Estudiante");
+ const anterior=sel.value;
+ sel.innerHTML='<option value="">Seleccione un estudiante ('+lista.length+')</option>'+lista.map(r=>'<option value="'+escaparNotas2026(r[0])+'">'+escaparNotas2026(r[1])+' — '+escaparNotas2026(r[0])+(r[4]==="Retirado"?" (Retirado)":"")+'</option>').join("");
+ if(lista.some(r=>r[0]===anterior))sel.value=anterior;
+ if(sel.value)mostrarDetalleNotas2026();
+ else document.getElementById("notas2026Detalle").innerHTML='<div class="notice">Se encontraron '+lista.length+' estudiantes en este grado. Seleccione uno para ver sus notas.</div>';
+}
+function mostrarDetalleNotas2026(){
+ if(!NA_NOTAS_2026)return;
+ const codigo=document.getElementById("notas2026Estudiante")?.value;
+ const r=NA_NOTAS_2026.records.find(x=>x[0]===codigo);
+ const box=document.getElementById("notas2026Detalle");
+ if(!r){box.innerHTML='<div class="notice">Seleccione un estudiante para consultar sus calificaciones.</div>';return;}
+ const [id,nombre,grado,seccion,estado,iii,iv,promIII,promIV]=r;
+ const fmt=v=>(v===""||v===null||v===undefined)?"—":escaparNotas2026(v);
+ let filas="";
+ NA_NOTAS_2026.subjects.forEach((materia,i)=>{
+  const a=estado==="Retirado"?"":iii[i],b=iv[i];
+  if((a===""||a===null)&&(b===""||b===null))return;
+  filas+='<tr><td>'+escaparNotas2026(materia)+'</td><td>—</td><td>—</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td>—</td></tr>';
+ });
+ box.innerHTML=
+  '<div class="notice"><strong>'+escaparNotas2026(nombre)+'</strong><br>Código: '+escaparNotas2026(id)+' · '+escaparNotas2026(grado)+' grado, sección '+escaparNotas2026(seccion)+' · Estado en padrón: '+escaparNotas2026(estado)+'</div>'+
+  '<div class="stats" style="grid-template-columns:repeat(3,1fr);">'+
+   '<div class="stat"><h3>Promedio del III corte</h3><strong>'+fmt(promIII)+'</strong></div>'+
+   '<div class="stat"><h3>Promedio del IV corte</h3><strong>'+fmt(promIV)+'</strong></div>'+
+   '<div class="stat"><h3>Nota final anual</h3><strong>Pendiente</strong></div>'+
+  '</div>'+
+  '<div class="notice">Los promedios indicados corresponden a cada corte según el padrón. No son la nota final anual. La nota final se completará cuando estén disponibles los cuatro cortes.</div>'+
+  '<div class="table-container"><table><thead><tr><th>Asignatura</th><th>I corte</th><th>II corte</th><th>III corte</th><th>IV corte</th><th>Final</th></tr></thead><tbody>'+
+  (filas||'<tr><td colspan="6">No hay calificaciones por asignatura registradas para este estudiante en los cortes disponibles.</td></tr>')+
+  '</tbody></table></div>';
+}
 checkConfig();
 </script></body></html>
