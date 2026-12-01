@@ -10217,7 +10217,7 @@ function mostrarDetalleNotas2026(){
  const fmt=v=>(v===""||v===null||v===undefined)?"—":escaparNotas2026(v);
  let filas="";
  NA_NOTAS_2026.subjects.forEach((materia,i)=>{
-  const a=iii[i],b=iv[i];
+  const a=estado==="Retirado"?"":iii[i],b=iv[i];
   if((a===""||a===null)&&(b===""||b===null))return;
   filas+='<tr><td>'+escaparNotas2026(materia)+'</td><td>—</td><td>—</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td>—</td></tr>';
  });
