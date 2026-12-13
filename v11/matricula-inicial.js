@@ -55,7 +55,7 @@ async function actualizarPanel(){
   $("naMatInicialAnio").textContent="("+year+")";$("naMatActualAnio").textContent="("+year+")";
   let iq=c.from("matricula_inicial").select("codigo_centro,total,anio").eq("anio",year);
   let mq=c.from("matriculas").select("estudiante_id,codigo_centro").eq("anio",year).eq("estado","Matriculado");
-  if(!esDirector(s)){const codigo=String(s.codigoCentro||"");iq=iq.eq("codigo_centro",codigo);mq=mq.eq("codigo_centro",codigo);$("naMatInicialAbrir").textContent="Registrar / actualizar mi matrícula inicial";}
+  if(!esDirector(s)){const codigo=String(s.codigoCentro||"");iq=iq.eq("codigo_centro",codigo);mq=mq.eq("codigo_centro",codigo);$("naMatInicialAbrir").textContent="Registrar mi matrícula inicial";}
   else{$("naMatInicialAbrir").textContent="Registrar matrícula inicial por centro";}
   const [ir,mr]=await Promise.all([iq,mq]);if(ir.error)throw ir.error;if(mr.error)throw mr.error;
   const inicial=ir.data||[],actuales=mr.data||[],inicialTotal=inicial.reduce((sum,x)=>sum+(Number(x.total)||0),0);
@@ -71,7 +71,7 @@ async function actualizarPanel(){
  }catch(e){console.error("Matrícula inicial:",e);$("naMatInicialTotal").textContent="—";$("naMatActualTotal").textContent="—";$("naMatInicialDetalle").textContent="No se pudo cargar el resumen.";$("naMatActualDetalle").textContent="Revise la conexión y vuelva a ingresar.";}
 }
 async function guardar(){
- if(busy)return;const s=sesion(),year=Number($("naMatInicialYear").value),codigo=String($("naMatInicialCentro").value||"").trim(),total=Number($("naMatInicialCantidad").value);
+ if(busy)return;let guardado=false;const s=sesion(),year=Number($("naMatInicialYear").value),codigo=String($("naMatInicialCentro").value||"").trim(),total=Number($("naMatInicialCantidad").value);
  if(!Number.isInteger(year)||year<2000||year>2100){mensaje("Ingrese un año escolar válido.",true);return;}
  if(!codigo){mensaje("Seleccione el centro educativo.",true);return;}
  if(!Number.isInteger(total)||total<0||total>100000){mensaje("Ingrese una cantidad total válida.",true);return;}
@@ -83,9 +83,9 @@ async function guardar(){
   if(existente)throw new Error("La matrícula inicial de este centro y año ya fue registrada. No se puede modificar.");
   const row={anio:year,codigo_centro:codigo,total,registrado_por:userData.user.id};
   const {error}=await c.from("matricula_inicial").insert(row);if(error)throw error;
-  anioActual=year;mensaje("Matrícula inicial guardada correctamente. El registro quedó bloqueado para conservar el dato original.");$("naMatInicialCantidad").disabled=true;btn.disabled=true;btn.textContent="Matrícula inicial ya registrada";await actualizarPanel();setTimeout(cerrar,900);
+  anioActual=year;mensaje("Matrícula inicial guardada correctamente. El registro quedó bloqueado para conservar el dato original.");$("naMatInicialCantidad").disabled=true;btn.disabled=true;btn.textContent="Matrícula inicial ya registrada";guardado=true;await actualizarPanel();setTimeout(cerrar,900);
  }catch(e){console.error("Guardar matrícula inicial:",e);mensaje(e?.message||"No se pudo guardar el registro.",true);}
- finally{busy=false;btn.disabled=false;btn.textContent="Guardar matrícula inicial";}
+ finally{busy=false;if(!guardado){btn.disabled=false;btn.textContent="Guardar matrícula inicial";}}
 }
 function iniciar(){
  montar();const app=$("app");
