@@ -6374,61 +6374,75 @@ function borrarDatosSistema(){
 ========================================================= */
 
 function cargarTodo(){
-
-    cargarEstudiantes();
-    cargarEstudiantesPadresTutores();
-    cargarPadresTutores();
-
-    cargarDocentes();
-    cargarAsignaciones();
-    cargarDocentesAsignacion();
-    cargarOpcionesHorario();
-    cargarHorarios();
-    cargarPlanificaciones();
-    cargarEstudiantesSeguimiento();
-    cargarSeguimientos();
-    generarAlertasPreventivas(false);
-    cargarBitacora();
-    cargarConsolidacionEvaluacion();
-    cargarEstudiantesMejora();
-    cargarPlanesMejora();
-    cargarEstudiantesPerfilAcademico();
-    cargarPerfilAcademico();
-    cargarComunicacionesFamilia();
-    cargarEstudiantesConvivencia();
-    cargarConvivencia();
-    cargarEstudiantesExpedienteIntegral();
-    generarExpedienteIntegral();
-
-    cargarAsistencias();
-
-    cargarCalificaciones();
-
-    cargarEstudiantesBoleta();
-    generarBoleta();
-    cargarEstudiantesMatricula();
-    cargarMatriculas();
-    cargarSelectorConstancia();
-    actualizarGradosReporteMatricula();
-    actualizarGradosRendimiento();
-    cargarRendimiento();
-    cargarReporteMatricula();
-    cargarEstudiantesExpediente();
-    cargarEstudiantesHistorialAcademico();
-    generarHistorialAcademico();
-    cargarEstudiantesPromocion();
-    limpiarPromocion();
-    cargarControlPromocion();
-    cargarUsuarios();
-    cargarCierreAnual();
-    aplicarPermisos();
-
-    actualizarEstadisticas();
-
-    actualizarReportes();
-
-    cargarConfiguracion();
-
+    // Carga progresiva: evita bloquear el hilo principal mientras se inicializan
+    // todos los módulos. El orden original se conserva y cada tarea se ejecuta
+    // en un periodo de inactividad del navegador.
+    const tareas=[
+        cargarEstudiantes,
+        cargarEstudiantesPadresTutores,
+        cargarPadresTutores,
+        cargarDocentes,
+        cargarAsignaciones,
+        cargarDocentesAsignacion,
+        cargarOpcionesHorario,
+        cargarHorarios,
+        cargarPlanificaciones,
+        cargarEstudiantesSeguimiento,
+        cargarSeguimientos,
+        ()=>generarAlertasPreventivas(false),
+        cargarBitacora,
+        cargarConsolidacionEvaluacion,
+        cargarEstudiantesMejora,
+        cargarPlanesMejora,
+        cargarEstudiantesPerfilAcademico,
+        cargarPerfilAcademico,
+        cargarComunicacionesFamilia,
+        cargarEstudiantesConvivencia,
+        cargarConvivencia,
+        cargarEstudiantesExpedienteIntegral,
+        generarExpedienteIntegral,
+        cargarAsistencias,
+        cargarCalificaciones,
+        cargarEstudiantesBoleta,
+        generarBoleta,
+        cargarEstudiantesMatricula,
+        cargarMatriculas,
+        cargarSelectorConstancia,
+        actualizarGradosReporteMatricula,
+        actualizarGradosRendimiento,
+        cargarRendimiento,
+        cargarReporteMatricula,
+        cargarEstudiantesExpediente,
+        cargarEstudiantesHistorialAcademico,
+        generarHistorialAcademico,
+        cargarEstudiantesPromocion,
+        limpiarPromocion,
+        cargarControlPromocion,
+        cargarUsuarios,
+        cargarCierreAnual,
+        aplicarPermisos,
+        actualizarEstadisticas,
+        actualizarReportes,
+        cargarConfiguracion
+    ];
+    let indice=0;
+    window.NA_cargaInicialEnCurso=true;
+    function ejecutarSiguiente(){
+        if(indice>=tareas.length){
+            window.NA_cargaInicialEnCurso=false;
+            return;
+        }
+        const tarea=tareas[indice++];
+        try{tarea();}catch(error){
+            console.error("Error al inicializar un módulo escolar:",error);
+        }
+        if(typeof window.requestIdleCallback==="function"){
+            window.requestIdleCallback(ejecutarSiguiente,{timeout:1200});
+        }else{
+            window.setTimeout(ejecutarSiguiente,60);
+        }
+    }
+    window.setTimeout(ejecutarSiguiente,0);
 }
 
 
@@ -8559,12 +8573,17 @@ async function NA_syncCalificaciones(){
   guardarDatos(KEY_CALIFICACIONES,out);
 }
 async function NA_syncTodo(){
-  await NA_syncEstudiantes();
-  await NA_syncDocentes();
-  await NA_syncAsignaciones();
-  await NA_syncMatriculas();
-  await NA_syncAsistencias();
-  await NA_syncCalificaciones();
+  // Primero se descargan estudiantes y docentes, necesarios para relacionar
+  // los registros de las demás tablas con sus identificadores locales.
+  await Promise.all([NA_syncEstudiantes(),NA_syncDocentes()]);
+  // Las cuatro tablas siguientes son independientes entre sí y pueden leerse
+  // en paralelo sin cambiar sus datos ni sus reglas de acceso.
+  await Promise.all([
+    NA_syncAsignaciones(),
+    NA_syncMatriculas(),
+    NA_syncAsistencias(),
+    NA_syncCalificaciones()
+  ]);
 }
 // V11.31: permitir que el módulo de calificaciones solicite una sincronización central.
 window.NA_syncCalificaciones=NA_syncCalificaciones;
@@ -8580,18 +8599,14 @@ async function NA_login(){
     const {data,error}=await c.auth.signInWithPassword({email,password});
     if(error||!data?.user)throw error||new Error("Credenciales incorrectas.");
     await NA_profile(data.user);
-    // V11.29: eliminar notas de prueba guardadas en el navegador antes de cargar Supabase.
-    localStorage.removeItem(KEY_CALIFICACIONES);
+    // Recupera primero los registros centrales; conserva cualquier caché local
+    // hasta que cada consulta central haya terminado correctamente.
     await NA_syncTodo();
     document.getElementById("loginScreen").style.display="none";
     document.getElementById("app").style.display="flex";
     if(err)err.textContent="";
     if(typeof aplicarPermisos==="function")aplicarPermisos();
     if(typeof cargarTodo==="function")cargarTodo();
-    // V11.32: refrescar tabla y contador tras iniciar sesión.
-    await NA_syncCalificaciones();
-    if(typeof cargarCalificaciones==="function")cargarCalificaciones();
-    if(typeof actualizarEstadisticas==="function")actualizarEstadisticas();
   }catch(e){
     console.error("V11.25 login:",e);
     if(err)err.textContent=e?.message||"Usuario o contraseña incorrectos.";
@@ -8962,18 +8977,11 @@ async function NA_restaurarSesion(){
     const c=await NA_init(), s=(await c.auth.getSession()).data?.session;
     if(!s?.user)return;
     await NA_profile(s.user);
-    // V11.29: eliminar notas de prueba guardadas en el navegador antes de cargar Supabase.
-    localStorage.removeItem(KEY_CALIFICACIONES);
     await NA_syncTodo();
-    const ses=NA_sesion();
     document.getElementById("loginScreen").style.display="none";
     document.getElementById("app").style.display="flex";
     if(typeof aplicarPermisos==="function")aplicarPermisos();
     if(typeof cargarTodo==="function")cargarTodo();
-    // V11.32: refrescar tabla y contador al recuperar una sesión existente.
-    await NA_syncCalificaciones();
-    if(typeof cargarCalificaciones==="function")cargarCalificaciones();
-    if(typeof actualizarEstadisticas==="function")actualizarEstadisticas();
   }catch(e){console.warn("V11.25 restauración:",e);}
 }
 window.cargarEstudiantes=function(){
