@@ -12,13 +12,13 @@ function mensaje(t,error){const el=$("naMatInicialMsg");if(el){el.textContent=t|
 function montar(){
  const inicio=$("inicio");if(!inicio||$("naMatriculaPanel"))return;
  const panel=document.createElement("div");panel.id="naMatriculaPanel";panel.className="na-matricula-panel";
- panel.innerHTML='<div class="na-matricula-card"><div class="na-matricula-titulo">Matrícula inicial <span id="naMatInicialAnio"></span></div><strong id="naMatInicialTotal">—</strong><small id="naMatInicialDetalle">Cantidad con la que inició el año escolar.</small><button type="button" id="naMatInicialAbrir">Registrar matrícula inicial</button></div><div class="na-matricula-card"><div class="na-matricula-titulo">Matrícula actual <span id="naMatActualAnio"></span></div><strong id="naMatActualTotal">—</strong><small id="naMatActualDetalle">Estudiantes matriculados actualmente.</small></div>';
+ panel.innerHTML='<div class="na-matricula-card"><div class="na-matricula-titulo">Matrícula inicial <span id="naMatInicialAnio"></span></div><strong id="naMatInicialTotal">—</strong><small id="naMatInicialDetalle">Cantidad con la que inició el año escolar.</small><button type="button" id="naMatInicialAbrir">Editar matrícula inicial por centro</button></div><div class="na-matricula-card"><div class="na-matricula-titulo">Matrícula actual <span id="naMatActualAnio"></span></div><strong id="naMatActualTotal">—</strong><small id="naMatActualDetalle">Estudiantes matriculados actualmente.</small></div>';
  const stats=inicio.querySelector(".stats");if(stats)stats.insertAdjacentElement("afterend",panel);else inicio.appendChild(panel);
  const style=document.createElement("style");style.id="naMatInicialStyle";
  style.textContent='.na-matricula-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 4px}.na-matricula-card{background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(15,23,42,.06);min-width:0}.na-matricula-titulo{font-size:15px;font-weight:700;color:#334155;margin-bottom:8px}.na-matricula-card strong{display:block;font-size:30px;line-height:1.2;color:#14532d;margin-bottom:7px}.na-matricula-card small{display:block;color:#64748b;font-size:12px;min-height:30px}.na-matricula-card button{margin-top:10px;border:0;border-radius:7px;background:#176b45;color:#fff;padding:9px 12px;font-weight:600;cursor:pointer}.na-mi-overlay{position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:100000;display:none;align-items:center;justify-content:center;padding:16px}.na-mi-dialog{background:#fff;color:#1e293b;border-radius:14px;padding:22px;width:min(440px,96vw);max-height:90vh;overflow:auto;box-shadow:0 18px 60px rgba(0,0,0,.25)}.na-mi-dialog h3{margin:0 0 8px;font-size:20px}.na-mi-dialog label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}.na-mi-dialog input,.na-mi-dialog select{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:#fff;color:#111827}.na-mi-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.na-mi-actions button{border:0;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer}#naMatInicialGuardar{background:#176b45;color:#fff}#naMatInicialCancelar{background:#e2e8f0;color:#1e293b}#naMatInicialMsg{font-size:13px;min-height:18px;margin-top:10px}@media(max-width:600px){.na-matricula-panel{gap:8px}.na-matricula-card{padding:12px}.na-matricula-card strong{font-size:25px}.na-matricula-titulo{font-size:13px}.na-matricula-card small{font-size:11px}}';
  document.head.appendChild(style);
  const overlay=document.createElement("div");overlay.id="naMatInicialModal";overlay.className="na-mi-overlay";
- overlay.innerHTML='<div class="na-mi-dialog" role="dialog" aria-modal="true" aria-labelledby="naMatInicialModalTitle"><h3 id="naMatInicialModalTitle">Registrar matrícula inicial</h3><p style="font-size:13px;color:#64748b;margin:0">Guarde la cantidad oficial con la que el centro comenzó el año escolar. Este dato se conserva separado de la matrícula actual.</p><label for="naMatInicialYear">Año escolar</label><input id="naMatInicialYear" type="number" min="2000" max="2100" step="1"><label for="naMatInicialCentro">Centro educativo</label><select id="naMatInicialCentro"></select><label for="naMatInicialCantidad">Cantidad de estudiantes al inicio del año</label><input id="naMatInicialCantidad" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="Escriba la cantidad total"><div id="naMatInicialMsg" role="status"></div><div class="na-mi-actions"><button id="naMatInicialGuardar" type="button">Guardar matrícula inicial</button><button id="naMatInicialCancelar" type="button">Cancelar</button></div></div>';
+ overlay.innerHTML='<div class="na-mi-dialog" role="dialog" aria-modal="true" aria-labelledby="naMatInicialModalTitle"><h3 id="naMatInicialModalTitle">Matrícula inicial por centro</h3><p style="font-size:13px;color:#64748b;margin:0">Solo el Director puede registrar o corregir la cantidad oficial con la que cada centro comenzó el año escolar. La matrícula actual se calcula automáticamente según las matrículas vigentes.</p><label for="naMatInicialYear">Año escolar</label><input id="naMatInicialYear" type="number" min="2000" max="2100" step="1"><label for="naMatInicialCentro">Centro educativo</label><select id="naMatInicialCentro"></select><label for="naMatInicialCantidad">Cantidad de estudiantes al inicio del año</label><input id="naMatInicialCantidad" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="Escriba la cantidad total"><div id="naMatInicialMsg" role="status"></div><div class="na-mi-actions"><button id="naMatInicialGuardar" type="button">Guardar matrícula inicial</button><button id="naMatInicialCancelar" type="button">Cancelar</button></div></div>';
  document.body.appendChild(overlay);
  $("naMatInicialAbrir").addEventListener("click",abrir);$("naMatInicialCancelar").addEventListener("click",cerrar);$("naMatInicialGuardar").addEventListener("click",guardar);
  $("naMatInicialYear").addEventListener("change",()=>{$("naMatInicialCantidad").value="";cargarValorExistente().catch(e=>mensaje(e?.message||"No se pudo consultar el registro.",true));});
@@ -32,14 +32,14 @@ async function cargarCentros(c,s){
 }
 async function cargarValorExistente(){
  const c=await window.NA_init(),year=Number($("naMatInicialYear").value),codigo=$("naMatInicialCentro").value;if(!year||!codigo)return;
- const {data,error}=await c.from("matricula_inicial").select("total").eq("anio",year).eq("codigo_centro",codigo).maybeSingle();if(error)throw error;
+ const {data,error}=await c.from("matricula_inicial").select("id,total").eq("anio",year).eq("codigo_centro",codigo).maybeSingle();if(error)throw error;
  const campo=$("naMatInicialCantidad"),guardarBtn=$("naMatInicialGuardar");
- campo.value=data?data.total:"";campo.disabled=!!data;guardarBtn.disabled=!!data;
- guardarBtn.textContent=data?"Matrícula inicial ya registrada":"Guardar matrícula inicial";
- mensaje(data?"Este registro ya quedó guardado y no se puede modificar durante el año escolar.":"Aún no existe un registro para este centro y año.",false);
+ campo.value=data?data.total:"";campo.disabled=false;guardarBtn.disabled=false;
+ guardarBtn.textContent=data?"Actualizar matrícula inicial":"Guardar matrícula inicial";
+ mensaje(data?"Registro existente. Puede corregir la cantidad como Director.":"Aún no existe un registro para este centro y año.",false);
 }
 async function abrir(){
- const s=sesion();try{const c=await window.NA_init();await cargarCentros(c,s);
+ const s=sesion();if(!esDirector(s)){alert("Solo el Director puede registrar o editar la matrícula inicial.");return;}try{const c=await window.NA_init();await cargarCentros(c,s);
  const select=$("naMatInicialCentro");select.innerHTML=centrosCache.map(x=>'<option value="'+esc(x.codigo_centro)+'">'+esc(x.nombre)+' ('+esc(x.codigo_centro)+')</option>').join("");select.disabled=!esDirector(s);
  $("naMatInicialYear").value=anioActual;$("naMatInicialCantidad").value="";mensaje("");$("naMatInicialModal").style.display="flex";await cargarValorExistente();
  }catch(e){alert(e?.message||"No se pudo abrir el registro de matrícula inicial.");}
@@ -55,8 +55,8 @@ async function actualizarPanel(){
   $("naMatInicialAnio").textContent="("+year+")";$("naMatActualAnio").textContent="("+year+")";
   let iq=c.from("matricula_inicial").select("codigo_centro,total,anio").eq("anio",year);
   let mq=c.from("matriculas").select("estudiante_id,codigo_centro").eq("anio",year).eq("estado","Matriculado");
-  if(!esDirector(s)){const codigo=String(s.codigoCentro||"");iq=iq.eq("codigo_centro",codigo);mq=mq.eq("codigo_centro",codigo);$("naMatInicialAbrir").textContent="Registrar mi matrícula inicial";}
-  else{$("naMatInicialAbrir").textContent="Registrar matrícula inicial por centro";}
+  if(!esDirector(s)){const codigo=String(s.codigoCentro||"");iq=iq.eq("codigo_centro",codigo);mq=mq.eq("codigo_centro",codigo);$("naMatInicialAbrir").style.display="none";}
+  else{$("naMatInicialAbrir").style.display="inline-block";$ ("naMatInicialAbrir").textContent="Editar matrícula inicial por centro";}
   const [ir,mr]=await Promise.all([iq,mq]);if(ir.error)throw ir.error;if(mr.error)throw mr.error;
   const inicial=ir.data||[],actuales=mr.data||[],inicialTotal=inicial.reduce((sum,x)=>sum+(Number(x.total)||0),0);
   const unicos=new Set(actuales.map(x=>String(x.estudiante_id||"")).filter(Boolean));
@@ -80,10 +80,14 @@ async function guardar(){
  try{
   const c=await window.NA_init(),{data:userData,error:userError}=await c.auth.getUser();if(userError||!userData?.user)throw userError||new Error("La sesión expiró. Ingrese nuevamente.");
   const {data:existente,error:consultaError}=await c.from("matricula_inicial").select("id").eq("anio",year).eq("codigo_centro",codigo).maybeSingle();if(consultaError)throw consultaError;
-  if(existente)throw new Error("La matrícula inicial de este centro y año ya fue registrada. No se puede modificar.");
-  const row={anio:year,codigo_centro:codigo,total,registrado_por:userData.user.id};
-  const {error}=await c.from("matricula_inicial").insert(row);if(error)throw error;
-  anioActual=year;mensaje("Matrícula inicial guardada correctamente. El registro quedó bloqueado para conservar el dato original.");$("naMatInicialCantidad").disabled=true;btn.disabled=true;btn.textContent="Matrícula inicial ya registrada";guardado=true;await actualizarPanel();setTimeout(cerrar,900);
+  let error;
+  if(existente){
+   ({error}=await c.from("matricula_inicial").update({total,updated_at:new Date().toISOString()}).eq("id",existente.id));
+  }else{
+   ({error}=await c.from("matricula_inicial").insert({anio:year,codigo_centro:codigo,total,registrado_por:userData.user.id}));
+  }
+  if(error)throw error;
+  anioActual=year;mensaje(existente?"Matrícula inicial corregida correctamente.":"Matrícula inicial registrada correctamente.");guardado=true;await actualizarPanel();setTimeout(cerrar,900);
  }catch(e){console.error("Guardar matrícula inicial:",e);mensaje(e?.message||"No se pudo guardar el registro.",true);}
  finally{busy=false;if(!guardado){btn.disabled=false;btn.textContent="Guardar matrícula inicial";}}
 }
