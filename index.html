@@ -8578,12 +8578,22 @@ async function NA_syncTodo(){
   await Promise.all([NA_syncEstudiantes(),NA_syncDocentes()]);
   // Las cuatro tablas siguientes son independientes entre sí y pueden leerse
   // en paralelo sin cambiar sus datos ni sus reglas de acceso.
-  await Promise.all([
+  const sincronizaciones=[
     NA_syncAsignaciones(),
     NA_syncMatriculas(),
     NA_syncAsistencias(),
     NA_syncCalificaciones()
-  ]);
+  ];
+  // Padres y tutores también dispone de tabla central; sincronizarla al entrar
+  // para que el módulo no dependa de la caché local de cada dispositivo.
+  if(typeof window.NA_syncPadresTutores==="function"){
+    sincronizaciones.push(
+      window.NA_syncPadresTutores().catch(error=>{
+        console.error("No se pudieron sincronizar padres y tutores:",error);
+      })
+    );
+  }
+  await Promise.all(sincronizaciones);
 }
 // V11.31: permitir que el módulo de calificaciones solicite una sincronización central.
 window.NA_syncCalificaciones=NA_syncCalificaciones;
