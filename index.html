@@ -4331,6 +4331,9 @@ function mostrarSeccion(id, boton){
         boton.classList.add("active");
     }
 
+    // Permitir que el navegador pinte el módulo antes de ejecutar sus cargas.
+    requestAnimationFrame(()=>{
+        if(!document.getElementById(id)?.classList.contains("active"))return;
     if(id === "expedienteIntegral"){
         const actualizarExpedienteIntegral = function(){
             cargarEstudiantesExpedienteIntegral();
@@ -4598,6 +4601,7 @@ function docenteTieneAsignatura(nivel,grado,seccion,asignatura,anio){
         normalizarSeccion(a.seccion)===normalizarSeccion(seccion) &&
         (a.asignaturas||[]).includes(asignatura)
     );
+    });
 }
 
 function estudianteVisibleParaRol(e,anio){
@@ -4611,29 +4615,18 @@ function estudianteVisibleParaRol(e,anio){
 }
 function cargarEstudiantes(){
     const datos=depurarDuplicadosEstudiantes(), tabla=document.getElementById("tablaEstudiantes");
-    const buscar=(document.getElementById("buscarEstudiante")?.value||"").trim().toLowerCase();
-    tabla.innerHTML="";
-    const ses=obtenerSesionActual();
+    const buscar=(document.getElementById("buscarEstudiante")?.value||"").trim().toLowerCase(), ses=obtenerSesionActual();
     const centros={"17683":"Nueva Alianza","39183":"Hugo Chávez Frías","29271":"Rosa Sarmiento","17751":"La Esperanza","17858":"La Unión N.º 3","17880":"Santa Lucía","37038":"Sector del Limón","30870":"Nueva Jerusalén"};
     const centroDe=e=>{const c=String(e?.codigo_centro||e?.codigoCentro||"").trim();return c?(centros[c]||"Centro no reconocido")+" ("+c+")":"Sin centro asignado";};
     const lista=datos
-        // Excluir de la lista activa a los egresados de 11.º de Nueva Alianza.
-        // Se conservan sus registros en la base de datos para el historial académico.
-        .filter(e=>!(
-            String(e.codigo_centro||e.codigoCentro||"").trim()==="17683" &&
-            String(e.nivel||"").trim().toLowerCase()==="secundaria" &&
-            String(e.grado||"").trim()==="11" &&
-            String(e.estado||"Activo").trim().toLowerCase()==="inactivo"
-        ))
+        .filter(e=>!(String(e.codigo_centro||e.codigoCentro||"").trim()==="17683"&&String(e.nivel||"").trim().toLowerCase()==="secundaria"&&String(e.grado||"").trim()==="11"&&String(e.estado||"Activo").trim().toLowerCase()==="inactivo"))
         .filter(e=>!ses||ses.rol==="Director"||(ses.rol==="Docente"&&String(e.codigo_centro||e.codigoCentro||"").trim()===String(ses.codigoCentro||"").trim()))
         .filter(e=>!buscar||[e.nombre,e.codigo,e.codigo_centro,e.codigoCentro,centroDe(e),e.nivel,e.grado,e.seccion,e.responsable,e.telefono,e.direccion,e.estado].join(" ").toLowerCase().includes(buscar));
-    lista.forEach((e,i)=>{
-        const acciones=(!ses||ses.rol==="Director")
-            ? '<button class="btn-warning" onclick="editarEstudiante('+e.id+')">✏️ Editar</button> <button class="btn-danger" onclick="eliminarEstudiante('+e.id+')">Eliminar</button>'
-            : '<span style="color:#6b7280;font-size:12px;">Solo consulta</span>';
-        tabla.innerHTML+=`<tr><td>${i+1}</td><td>${escaparHTML(e.nombre)}</td><td>${escaparHTML(e.codigo)}</td><td>${escaparHTML(centroDe(e))}</td><td>${escaparHTML(e.nivel)}</td><td>${escaparHTML(e.grado)}</td><td>${escaparHTML(e.seccion)}</td><td>${escaparHTML(e.responsable||"")}</td><td>${escaparHTML(e.estado||"Activo")}</td><td>${acciones}</td></tr>`;
+    const filas=lista.map((e,i)=>{
+        const acciones=(!ses||ses.rol==="Director")?'<button class="btn-warning" onclick="editarEstudiante('+e.id+')">✏️ Editar</button> <button class="btn-danger" onclick="eliminarEstudiante('+e.id+')">Eliminar</button>':'<span style="color:#6b7280;font-size:12px;">Solo consulta</span>';
+        return '<tr><td>'+(i+1)+'</td><td>'+escaparHTML(e.nombre)+'</td><td>'+escaparHTML(e.codigo)+'</td><td>'+escaparHTML(centroDe(e))+'</td><td>'+escaparHTML(e.nivel)+'</td><td>'+escaparHTML(e.grado)+'</td><td>'+escaparHTML(e.seccion)+'</td><td>'+escaparHTML(e.responsable||"")+'</td><td>'+escaparHTML(e.estado||"Activo")+'</td><td>'+acciones+'</td></tr>';
     });
-    if(!lista.length) tabla.innerHTML='<tr><td colspan="10" style="text-align:center;padding:20px;color:#777;">No hay estudiantes asignados a su usuario docente.</td></tr>';
+    tabla.innerHTML=filas.length?filas.join(""):'<tr><td colspan="10" style="text-align:center;padding:20px;color:#777;">No hay estudiantes asignados a su usuario docente.</td></tr>';
 }
 function eliminarEstudiante(id){
     if(!exigirDirector())return;
@@ -5947,89 +5940,37 @@ function calcularPromedioEstudiante(id){
 
 
 function generarReporte(){
-
-    const estudiantes=obtenerEstudiantesReporte();
-    const calificaciones=obtenerDatos(KEY_CALIFICACIONES);
-    const asistencias=obtenerDatos(KEY_ASISTENCIAS);
-
+    const estudiantes=obtenerEstudiantesReporte(), calificaciones=obtenerDatos(KEY_CALIFICACIONES), asistencias=obtenerDatos(KEY_ASISTENCIAS);
     const ids=new Set(estudiantes.map(e=>String(e.id)));
-
-    const calFiltradas=calificaciones.filter(c=>ids.has(String(c.estudianteId)));
-    const asisFiltradas=asistencias.filter(a=>ids.has(String(a.estudianteId)));
-
+    const calFiltradas=calificaciones.filter(c=>ids.has(String(c.estudianteId))), asisFiltradas=asistencias.filter(a=>ids.has(String(a.estudianteId)));
+    // Resumir cada conjunto una sola vez, en lugar de volver a recorrerlo por estudiante.
+    const asistenciaPorId=new Map(), calificacionesPorId=new Map(), notasPorId=new Map();
+    for(const a of asistencias){
+        const id=String(a.estudianteId);if(!ids.has(id))continue;
+        if(!asistenciaPorId.has(id))asistenciaPorId.set(id,{presente:0,ausente:0,tardanza:0,justificada:0,total:0});
+        const r=asistenciaPorId.get(id),estado=limpiarTexto(a.estado);r.total++;
+        if(estado.includes("presente"))r.presente++;else if(estado.includes("ausente"))r.ausente++;else if(estado.includes("tardanza"))r.tardanza++;else if(estado.includes("justificada"))r.justificada++;
+    }
+    for(const c of calificaciones){
+        const id=String(c.estudianteId);if(!ids.has(id))continue;
+        calificacionesPorId.set(id,(calificacionesPorId.get(id)||0)+1);
+        if(c.tipo==="Numerica"){const nota=Number(c.resultado);if(Number.isFinite(nota)){if(!notasPorId.has(id))notasPorId.set(id,{suma:0,total:0});const n=notasPorId.get(id);n.suma+=nota;n.total++;}}
+    }
+    const asistenciaDe=id=>asistenciaPorId.get(String(id))||{presente:0,ausente:0,tardanza:0,justificada:0,total:0};
+    const promedioDe=id=>{const n=notasPorId.get(String(id));return !n||!n.total?"—":(n.suma/n.total).toFixed(1);};
     const resumen=document.getElementById("resumenGrupoReporte");
-    if(resumen){
-        resumen.innerHTML=
-            "<strong>Estudiantes:</strong> "+estudiantes.length+
-            " &nbsp; | &nbsp; <strong>Asistencias:</strong> "+asisFiltradas.length+
-            " &nbsp; | &nbsp; <strong>Calificaciones:</strong> "+calFiltradas.length;
-    }
-
-    const tabla=document.getElementById("tablaReporteEstudiantes");
-    tabla.innerHTML="";
-
-    estudiantes.forEach((e,i)=>{
-
-        const a=calcularAsistenciaEstudiante(e.id);
-        const promedio=calcularPromedioEstudiante(e.id);
-
-        tabla.innerHTML += "<tr>"+
-            "<td>"+(i+1)+"</td>"+
-            "<td>"+escaparHTML(e.nombre||"")+"</td>"+
-            "<td>"+escaparHTML(e.codigo||e.cedula||"")+"</td>"+
-            "<td>"+escaparHTML(e.nivel||"")+"</td>"+
-            "<td>"+escaparHTML(e.grado||"")+"</td>"+
-            "<td>"+escaparHTML(e.seccion||"")+"</td>"+
-            "<td>"+escaparHTML(e.estado||"Activo")+"</td>"+
-            "<td>"+a.total+" ("+a.presente+" P / "+a.ausente+" A / "+a.tardanza+" T)"+"</td>"+
-            "<td>"+calificaciones.filter(c=>String(c.estudianteId)===String(e.id)).length+"</td>"+
-            "<td>"+promedio+"</td>"+
-        "</tr>";
-
-    });
-
-    if(!estudiantes.length){
-        tabla.innerHTML='<tr><td colspan="10" style="text-align:center;padding:20px;color:#777;">No hay estudiantes con los filtros seleccionados.</td></tr>';
-    }
-
-    const tablaCal=document.getElementById("tablaReporteCalificaciones");
-    tablaCal.innerHTML="";
-
-    calFiltradas.sort((a,b)=>String(a.estudiante||"").localeCompare(String(b.estudiante||""),"es"))
-        .forEach(c=>{
-            let resultado=c.tipo==="Numerica" ? String(c.resultado) : String(c.resultado||"");
-            tablaCal.innerHTML += "<tr>"+
-                "<td>"+escaparHTML(c.estudiante||"")+"</td>"+
-                "<td>"+escaparHTML(c.asignatura||"")+"</td>"+
-                "<td>"+escaparHTML(c.corte||"")+"</td>"+
-                "<td>"+escaparHTML(resultado)+"</td>"+
-                "<td>"+escaparHTML(c.observacion||"")+"</td>"+
-            "</tr>";
-        });
-
-    if(!calFiltradas.length){
-        tablaCal.innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px;color:#777;">No hay calificaciones para este grupo.</td></tr>';
-    }
-
-    const tablaAsis=document.getElementById("tablaReporteAsistencia");
-    tablaAsis.innerHTML="";
-
-    estudiantes.forEach(e=>{
-        const a=calcularAsistenciaEstudiante(e.id);
-        tablaAsis.innerHTML += "<tr>"+
-            "<td>"+escaparHTML(e.nombre||"")+"</td>"+
-            "<td>"+a.presente+"</td>"+
-            "<td>"+a.ausente+"</td>"+
-            "<td>"+a.tardanza+"</td>"+
-            "<td>"+a.justificada+"</td>"+
-            "<td>"+a.total+"</td>"+
-        "</tr>";
-    });
-
-    if(!estudiantes.length){
-        tablaAsis.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:#777;">No hay datos de asistencia para este grupo.</td></tr>';
-    }
-
+    if(resumen)resumen.innerHTML="<strong>Estudiantes:</strong> "+estudiantes.length+" &nbsp; | &nbsp; <strong>Asistencias:</strong> "+asisFiltradas.length+" &nbsp; | &nbsp; <strong>Calificaciones:</strong> "+calFiltradas.length;
+    document.getElementById("tablaReporteEstudiantes").innerHTML=estudiantes.map((e,i)=>{
+        const a=asistenciaDe(e.id);
+        return "<tr><td>"+(i+1)+"</td><td>"+escaparHTML(e.nombre||"")+"</td><td>"+escaparHTML(e.codigo||e.cedula||"")+"</td><td>"+escaparHTML(e.nivel||"")+"</td><td>"+escaparHTML(e.grado||"")+"</td><td>"+escaparHTML(e.seccion||"")+"</td><td>"+escaparHTML(e.estado||"Activo")+"</td><td>"+a.total+" ("+a.presente+" P / "+a.ausente+" A / "+a.tardanza+" T)</td><td>"+(calificacionesPorId.get(String(e.id))||0)+"</td><td>"+promedioDe(e.id)+"</td></tr>";
+    }).join("")||'<tr><td colspan="10" style="text-align:center;padding:20px;color:#777;">No hay estudiantes con los filtros seleccionados.</td></tr>';
+    document.getElementById("tablaReporteCalificaciones").innerHTML=calFiltradas.slice().sort((a,b)=>String(a.estudiante||"").localeCompare(String(b.estudiante||""),"es")).map(c=>{
+        const resultado=c.tipo==="Numerica"?String(c.resultado):String(c.resultado||"");
+        return "<tr><td>"+escaparHTML(c.estudiante||"")+"</td><td>"+escaparHTML(c.asignatura||"")+"</td><td>"+escaparHTML(c.corte||"")+"</td><td>"+escaparHTML(resultado)+"</td><td>"+escaparHTML(c.observacion||"")+"</td></tr>";
+    }).join("")||'<tr><td colspan="5" style="text-align:center;color:#777;">No hay calificaciones para este grupo.</td></tr>';
+    document.getElementById("tablaReporteAsistencia").innerHTML=estudiantes.map(e=>{
+        const a=asistenciaDe(e.id);return "<tr><td>"+escaparHTML(e.nombre||"")+"</td><td>"+a.presente+"</td><td>"+a.ausente+"</td><td>"+a.tardanza+"</td><td>"+a.justificada+"</td><td>"+a.total+"</td></tr>";
+    }).join("")||'<tr><td colspan="6" style="text-align:center;color:#777;">No hay datos de asistencia para este grupo.</td></tr>';
 }
 /* =========================================================
    ESTADÍSTICAS
@@ -7199,53 +7140,50 @@ function abrirModuloControl(id){
     mostrarSeccion(id,boton||null);
 }
 function cargarCentroControl(){
-    const estudiantes=obtenerDatos(KEY_ESTUDIANTES);
-    const docentes=obtenerDatos(KEY_DOCENTES);
-    const asistencias=obtenerDatos(KEY_ASISTENCIAS);
-    const calificaciones=obtenerDatos(KEY_CALIFICACIONES);
-    const promociones=obtenerDatos(KEY_PROMOCIONES);
-    const hoy=new Date().toISOString().slice(0,10);
+    const estudiantes=obtenerDatos(KEY_ESTUDIANTES), docentes=obtenerDatos(KEY_DOCENTES);
+    const asistencias=obtenerDatos(KEY_ASISTENCIAS), calificaciones=obtenerDatos(KEY_CALIFICACIONES);
+    const promociones=obtenerDatos(KEY_PROMOCIONES), hoy=new Date().toISOString().slice(0,10);
     const activos=estudiantes.filter(e=>limpiarTexto(e.estado||"activo")==="activo");
     const retirados=estudiantes.filter(e=>limpiarTexto(e.estado||"")==="retirado");
     const trasladados=estudiantes.filter(e=>limpiarTexto(e.estado||"")==="trasladado");
-
-    const asHoy=asistencias.filter(a=>String(a.fecha||"")===hoy);
+    // Indexar asistencias una sola vez evita recorrer todos los registros por cada estudiante.
+    const asistenciasPorEstudiante=new Map(), asHoy=[];
+    for(const a of asistencias){
+        const id=String(a.estudianteId);
+        if(!asistenciasPorEstudiante.has(id))asistenciasPorEstudiante.set(id,[]);
+        asistenciasPorEstudiante.get(id).push(a);
+        if(String(a.fecha||"")===hoy)asHoy.push(a);
+    }
     const presentesHoy=asHoy.filter(a=>limpiarTexto(a.estado||"").includes("presente")).length;
     const tardanzasHoy=asHoy.filter(a=>limpiarTexto(a.estado||"").includes("tardanza")).length;
     const tasaHoy=asHoy.length?((presentesHoy+tardanzasHoy)/asHoy.length*100).toFixed(1):"0.0";
-
     const pendientesProm=promociones.filter(p=>limpiarTexto(p.resultado||"")==="pendiente").length;
-    const alertas=[];
-    const hoyConRegistro=new Set(asHoy.map(a=>String(a.estudianteId)));
+    const alertas=[], hoyConRegistro=new Set(asHoy.map(a=>String(a.estudianteId)));
     const sinAsistencia=activos.filter(e=>!hoyConRegistro.has(String(e.id))).length;
     if(!asHoy.length)alertas.push({tipo:"info",titulo:"Sin asistencia registrada hoy",texto:"Todavía no existen registros de asistencia para la fecha "+hoy+"."});
     else if(sinAsistencia>0)alertas.push({tipo:"danger",titulo:"Estudiantes sin registro de asistencia",texto:sinAsistencia+" estudiante(s) activo(s) no tienen registro de asistencia hoy."});
     if(pendientesProm>0)alertas.push({tipo:"warning",titulo:"Promociones pendientes",texto:pendientesProm+" estudiante(s) tienen resultado de promoción pendiente."});
-
     const corteActual=["I Corte","II Corte","III Corte","IV Corte"][Math.min(3,Math.floor(new Date().getMonth()/3))];
     const estudiantesConNotas=new Set(calificaciones.filter(x=>String(x.anio||"2026")==="2026"&&String(x.corte||"")===corteActual).map(x=>String(x.estudianteId)));
     const sinNotas=activos.filter(e=>!estudiantesConNotas.has(String(e.id))).length;
     if(sinNotas>0)alertas.push({tipo:"warning",titulo:"Calificaciones pendientes",texto:sinNotas+" estudiante(s) activo(s) no tienen calificaciones registradas en "+corteActual+"."});
     const bajaAsistencia=activos.filter(e=>{
-        const ra=asistencias.filter(a=>String(a.estudianteId)===String(e.id));
+        const ra=asistenciasPorEstudiante.get(String(e.id))||[];
         if(ra.length<5)return false;
         const p=ra.filter(a=>{const z=limpiarTexto(a.estado||"");return z.includes("presente")||z.includes("tardanza")}).length;
         return p/ra.length<0.8;
     });
     if(bajaAsistencia.length)alertas.push({tipo:"danger",titulo:"Baja asistencia detectada",texto:bajaAsistencia.length+" estudiante(s) presentan menos del 80% de asistencia registrada."});
     if(!alertas.length)alertas.push({tipo:"success",titulo:"Sin alertas críticas",texto:"No se detectaron situaciones que requieran atención inmediata con los datos disponibles."});
-
     const el=id=>document.getElementById(id);
     [["ctrlActivos",activos.length],["ctrlDocentes",docentes.length],["ctrlAsistenciaHoy",tasaHoy+"%"],["ctrlPendientes",sinNotas],["ctrlPromociones",pendientesProm],["ctrlAlertas",alertas.filter(a=>a.tipo!=="success").length]].forEach(([id,v])=>{if(el(id))el(id).textContent=v;});
     if(el("controlFecha"))el("controlFecha").textContent=new Date().toLocaleDateString("es-NI",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
     if(el("listaAlertas"))el("listaAlertas").innerHTML=alertas.map(a=>'<div class="alerta-control '+(a.tipo==="danger"?"danger":a.tipo==="success"?"success":"")+'"><strong>'+escaparHTML(a.titulo)+'</strong><span>'+escaparHTML(a.texto)+'</span></div>').join("");
-
     const resAcad=el("resumenAcademicoControl");
     if(resAcad)resAcad.innerHTML='<div>Con calificaciones<strong>'+estudiantesConNotas.size+'</strong></div><div>Sin calificaciones<strong>'+sinNotas+'</strong></div><div>Promociones pendientes<strong>'+pendientesProm+'</strong></div><div>Retirados/trasladados<strong>'+(retirados.length+trasladados.length)+'</strong></div>';
     const resAs=el("resumenAsistenciaControl");
     const ausHoy=asHoy.filter(a=>limpiarTexto(a.estado||"").includes("ausente")).length,justHoy=asHoy.filter(a=>limpiarTexto(a.estado||"").includes("justificada")).length;
     if(resAs)resAs.innerHTML='<div>Presentes<strong>'+presentesHoy+'</strong></div><div>Tardanzas<strong>'+tardanzasHoy+'</strong></div><div>Ausentes<strong>'+ausHoy+'</strong></div><div>Justificadas<strong>'+justHoy+'</strong></div>';
-
     const grupos={};
     estudiantes.forEach(e=>{const n=e.nivel||"Sin nivel";if(!grupos[n])grupos[n]={total:0,h:0,f:0,a:0,r:0,t:0};const g=grupos[n];g.total++;if(limpiarTexto(e.sexo||"")==="masculino")g.h++;if(limpiarTexto(e.sexo||"")==="femenino")g.f++;const s=limpiarTexto(e.estado||"activo");if(s==="activo")g.a++;if(s==="retirado")g.r++;if(s==="trasladado")g.t++;});
     const tbody=el("tablaControlNiveles"),orden=["Inicial","Primaria","Secundaria"];
