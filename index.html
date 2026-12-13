@@ -1096,7 +1096,7 @@ th{font-weight:700}
                 <div class="stats">
 
                     <div class="stat">
-                        <h3>Estudiantes</h3>
+                        <h3>Estudiantes activos</h3>
                         <strong id="totalEstudiantes">0</strong>
                     </div>
 
@@ -5979,7 +5979,9 @@ function generarReporte(){
 function actualizarEstadisticas(){
 
     document.getElementById("totalEstudiantes").textContent =
-        obtenerDatos(KEY_ESTUDIANTES).length;
+        obtenerDatos(KEY_ESTUDIANTES).filter(e =>
+            String(e.estado || "Activo").trim().toLowerCase() === "activo"
+        ).length;
 
     document.getElementById("totalDocentes").textContent =
         obtenerDatos(KEY_DOCENTES).length;
