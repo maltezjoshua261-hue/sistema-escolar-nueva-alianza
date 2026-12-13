@@ -34,9 +34,17 @@ async function cargarValorExistente(){
  const c=await window.NA_init(),year=Number($("naMatInicialYear").value),codigo=$("naMatInicialCentro").value;if(!year||!codigo)return;
  const {data,error}=await c.from("matricula_inicial").select("id,total").eq("anio",year).eq("codigo_centro",codigo).maybeSingle();if(error)throw error;
  const campo=$("naMatInicialCantidad"),guardarBtn=$("naMatInicialGuardar");
- campo.value=data?data.total:"";campo.disabled=false;guardarBtn.disabled=false;
+ campo.disabled=false;guardarBtn.disabled=false;
  guardarBtn.textContent=data?"Actualizar matrícula inicial":"Guardar matrícula inicial";
- mensaje(data?"Registro existente. Puede corregir la cantidad como Director.":"Aún no existe un registro para este centro y año.",false);
+ if(data){
+  campo.value=data.total;
+  mensaje("Registro existente. Puede corregir la cantidad como Director.",false);
+ }else{
+  const {count,error:conteoError}=await c.from("estudiantes").select("id",{count:"exact",head:true}).eq("codigo_centro",codigo);
+  if(conteoError)throw conteoError;
+  campo.value=Number(count)||0;
+  mensaje("Cantidad sugerida: "+fmt(count||0)+" estudiantes registrados en este centro. Revise la cifra y guárdela solo si desea usarla como matrícula inicial de prueba.",false);
+ }
 }
 async function abrir(){
  const s=sesion();if(!esDirector(s)){alert("Solo el Director puede registrar o editar la matrícula inicial.");return;}try{const c=await window.NA_init();await cargarCentros(c,s);
