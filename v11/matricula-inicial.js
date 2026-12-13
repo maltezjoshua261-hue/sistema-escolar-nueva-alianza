@@ -33,7 +33,10 @@ async function cargarCentros(c,s){
 async function cargarValorExistente(){
  const c=await window.NA_init(),year=Number($("naMatInicialYear").value),codigo=$("naMatInicialCentro").value;if(!year||!codigo)return;
  const {data,error}=await c.from("matricula_inicial").select("total").eq("anio",year).eq("codigo_centro",codigo).maybeSingle();if(error)throw error;
- $("naMatInicialCantidad").value=data?data.total:"";
+ const campo=$("naMatInicialCantidad"),guardarBtn=$("naMatInicialGuardar");
+ campo.value=data?data.total:"";campo.disabled=!!data;guardarBtn.disabled=!!data;
+ guardarBtn.textContent=data?"Matrícula inicial ya registrada":"Guardar matrícula inicial";
+ mensaje(data?"Este registro ya quedó guardado y no se puede modificar durante el año escolar.":"Aún no existe un registro para este centro y año.",false);
 }
 async function abrir(){
  const s=sesion();try{const c=await window.NA_init();await cargarCentros(c,s);
@@ -76,9 +79,11 @@ async function guardar(){
  busy=true;const btn=$("naMatInicialGuardar");btn.disabled=true;btn.textContent="Guardando…";
  try{
   const c=await window.NA_init(),{data:userData,error:userError}=await c.auth.getUser();if(userError||!userData?.user)throw userError||new Error("La sesión expiró. Ingrese nuevamente.");
-  const row={anio:year,codigo_centro:codigo,total,registrado_por:userData.user.id,updated_at:new Date().toISOString()};
-  const {error}=await c.from("matricula_inicial").upsert(row,{onConflict:"anio,codigo_centro"});if(error)throw error;
-  anioActual=year;mensaje("Matrícula inicial guardada correctamente.");await actualizarPanel();setTimeout(cerrar,650);
+  const {data:existente,error:consultaError}=await c.from("matricula_inicial").select("id").eq("anio",year).eq("codigo_centro",codigo).maybeSingle();if(consultaError)throw consultaError;
+  if(existente)throw new Error("La matrícula inicial de este centro y año ya fue registrada. No se puede modificar.");
+  const row={anio:year,codigo_centro:codigo,total,registrado_por:userData.user.id};
+  const {error}=await c.from("matricula_inicial").insert(row);if(error)throw error;
+  anioActual=year;mensaje("Matrícula inicial guardada correctamente. El registro quedó bloqueado para conservar el dato original.");$("naMatInicialCantidad").disabled=true;btn.disabled=true;btn.textContent="Matrícula inicial ya registrada";await actualizarPanel();setTimeout(cerrar,900);
  }catch(e){console.error("Guardar matrícula inicial:",e);mensaje(e?.message||"No se pudo guardar el registro.",true);}
  finally{busy=false;btn.disabled=false;btn.textContent="Guardar matrícula inicial";}
 }
