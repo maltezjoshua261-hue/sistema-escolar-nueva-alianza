@@ -62,12 +62,15 @@ async function actualizarPanel(){
   const c=await window.NA_init();anioActual=await detectarAnio(c,s);const year=anioActual;
   $("naMatInicialAnio").textContent="("+year+")";$("naMatActualAnio").textContent="("+year+")";
   let iq=c.from("matricula_inicial").select("codigo_centro,total,anio").eq("anio",year);
-  let mq=c.from("matriculas").select("estudiante_id,codigo_centro").eq("anio",year).eq("estado","Matriculado");
-  if(!esDirector(s)){const codigo=String(s.codigoCentro||"");iq=iq.eq("codigo_centro",codigo);mq=mq.eq("codigo_centro",codigo);$("naMatInicialAbrir").style.display="none";}
+  // La matrícula actual representa a todos los estudiantes activos del centro.
+  // Los trasladados/inactivos quedan excluidos automáticamente, aunque no exista
+  // una fila individual en la tabla matriculas para el año en curso.
+  let aq=c.from("estudiantes").select("id,codigo_centro").eq("estado","Activo");
+  if(!esDirector(s)){const codigo=String(s.codigoCentro||"");iq=iq.eq("codigo_centro",codigo);aq=aq.eq("codigo_centro",codigo);$("naMatInicialAbrir").style.display="none";}
   else{$("naMatInicialAbrir").style.display="inline-block";$ ("naMatInicialAbrir").textContent="Editar matrícula inicial por centro";}
-  const [ir,mr]=await Promise.all([iq,mq]);if(ir.error)throw ir.error;if(mr.error)throw mr.error;
-  const inicial=ir.data||[],actuales=mr.data||[],inicialTotal=inicial.reduce((sum,x)=>sum+(Number(x.total)||0),0);
-  const unicos=new Set(actuales.map(x=>String(x.estudiante_id||"")).filter(Boolean));
+  const [ir,ar]=await Promise.all([iq,aq]);if(ir.error)throw ir.error;if(ar.error)throw ar.error;
+  const inicial=ir.data||[],actuales=ar.data||[],inicialTotal=inicial.reduce((sum,x)=>sum+(Number(x.total)||0),0);
+  const unicos=new Set(actuales.map(x=>String(x.id||"")).filter(Boolean));
   $("naMatInicialTotal").textContent=inicial.length?fmt(inicialTotal):"—";$("naMatActualTotal").textContent=fmt(unicos.size);
   if(esDirector(s)){
    $("naMatInicialDetalle").textContent=inicial.length+" de 8 centros con registro inicial.";
