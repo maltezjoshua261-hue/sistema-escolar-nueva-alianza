@@ -630,56 +630,6 @@ th{font-weight:700}
 }
 
 
-/* ANIMACIÓN DE BIENVENIDA NER: personaje de oficina y maletín */
-.login-container{background:linear-gradient(135deg,#071b36 0%,#123b6d 52%,#071b36 100%);}
-.login-container .login-box{
- position:relative;z-index:4;width:390px;max-width:92%;padding:32px 30px;
- border:1px solid rgba(255,255,255,.42);border-radius:24px;
- background:rgba(255,255,255,.16);backdrop-filter:blur(18px) saturate(150%);
- -webkit-backdrop-filter:blur(18px) saturate(150%);
- box-shadow:0 22px 65px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.35);
- color:#fff;opacity:0;visibility:hidden;transform:translateY(22px) scale(.94);
- transition:opacity .65s ease,transform .65s cubic-bezier(.2,.8,.2,1),visibility .65s;
-}
-.login-container.na-santa-playing .login-box{pointer-events:none;}
-.login-container.na-santa-ready .login-box{opacity:1;visibility:visible;transform:translateY(0) scale(1);pointer-events:auto;}
-.login-box .ner-logo-login{width:82px;height:82px;border-radius:18px;background:rgba(255,255,255,.92);padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.18);}
-.login-box h1{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.25);}
-.login-box p{color:rgba(255,255,255,.88);}
-.login-box label{display:block;color:#fff;font-size:14px;font-weight:700;margin-top:5px;}
-.login-box input{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.6);border-radius:11px;padding:13px 14px;color:#13243a;outline:none;transition:box-shadow .2s,border-color .2s;}
-.login-box input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.2);}
-.login-box .btn-primary{border-radius:11px;padding:13px;background:linear-gradient(135deg,#c62828,#8e1720);box-shadow:0 8px 20px rgba(0,0,0,.22);letter-spacing:.3px;}
-.login-box #loginError{color:#ffe0e0!important;}
-.na-santa-stage{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;}
-.na-santa-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.13),transparent 55%);}
-.na-santa-walker{position:absolute;width:clamp(170px,24vw,245px);height:auto;left:50%;top:50%;opacity:0;transform:translate(-150vw,-50%);filter:drop-shadow(0 12px 12px rgba(0,0,0,.3));}
-.na-santa-walker.na-walk{animation:naSantaEnter 2.1s cubic-bezier(.2,.75,.25,1) forwards;}
-.na-santa-body{transform-box:fill-box;transform-origin:50% 82%;}
-.na-santa-walker.na-bend .na-santa-body{animation:naSantaBend .75s ease-in-out forwards;}
-.na-leg-left,.na-leg-right,.na-arm-left,.na-arm-right{transform-box:fill-box;}
-.na-leg-left{transform-origin:50% 10%;}.na-leg-right{transform-origin:50% 10%;}
-.na-arm-left{transform-origin:80% 15%;}.na-arm-right{transform-origin:20% 15%;}
-.na-santa-walker.na-walk .na-leg-left{animation:naSantaLeg .34s ease-in-out 5 alternate;}
-.na-santa-walker.na-walk .na-leg-right{animation:naSantaLeg .34s ease-in-out 5 alternate-reverse;}
-.na-santa-walker.na-walk .na-arm-left{animation:naSantaArm .34s ease-in-out 5 alternate-reverse;}
-.na-santa-walker.na-walk .na-arm-right{animation:naSantaArm .34s ease-in-out 5 alternate;}
-.na-santa-walker.na-bend .na-arm-right{animation:naSantaReach .75s ease-in-out forwards;}
-.na-santa-bag{position:absolute;width:95px;height:80px;left:calc(50% + 55px);top:45%;opacity:0;transform:translateY(-130px) rotate(-15deg);filter:drop-shadow(0 10px 9px rgba(0,0,0,.3));}
-.na-santa-bag.na-bag-drop{animation:naSantaBagDrop .85s cubic-bezier(.25,.8,.25,1) forwards;}
-.na-santa-stage.na-santa-finished{opacity:0;transition:opacity .5s ease;}
-.na-santa-walker.na-walk-away{animation:naSantaExit 2.4s ease-in forwards;}
-@keyframes naSantaEnter{0%{opacity:0;left:-230px;transform:translateY(-50%) rotate(-5deg)}12%{opacity:1}70%{transform:translateY(calc(-50% - 8px)) rotate(2deg)}100%{opacity:1;left:calc(50% - 115px);transform:translateY(-50%) rotate(0)}}
-@keyframes naSantaExit{0%{opacity:1;left:calc(50% - 115px);transform:translateY(-50%)}100%{opacity:0;left:calc(100% + 260px);transform:translateY(-50%) rotate(7deg)}}
-@keyframes naSantaLeg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
-@keyframes naSantaArm{from{transform:rotate(22deg)}to{transform:rotate(-24deg)}}
-@keyframes naSantaBend{0%{transform:rotate(0)}100%{transform:rotate(30deg) translateY(8px)}}
-@keyframes naSantaReach{0%{transform:rotate(0)}100%{transform:rotate(58deg)}}
-@keyframes naSantaBagDrop{0%{opacity:0;transform:translateY(-130px) rotate(-15deg)}65%{opacity:1;transform:translateY(105px) rotate(13deg)}82%{transform:translateY(90px) rotate(-5deg)}100%{opacity:1;transform:translateY(98px) rotate(0)}}
-@media(max-width:600px){.login-container .login-box{padding:27px 22px;width:min(390px,92%);}.na-santa-walker{width:175px;}.na-santa-bag{width:76px;height:64px;left:calc(50% + 35px);top:46%;}}
-@media(prefers-reduced-motion:reduce){.login-container .login-box{opacity:1!important;visibility:visible!important;transform:none!important}}
-
-
 /* ADAPTACIÓN MÓVIL NER: login, animación y panel */
 @supports (min-height:100svh){
   .login-container{min-height:100svh;}
@@ -847,80 +797,7 @@ th{font-weight:700}
             <button onclick="mostrarSeccion('padresTutores',this)">
                 👨‍👩‍👧 Padres y tutores
             </button>
-            <button onclick="mostrarSeccion('comunicacionesFamilia',this)">
-                📣 Comunicación familia-escuela
-            </button>
-            <button onclick="mostrarSeccion('convivencia',this)">
-                🤝 Convivencia y conducta
-            </button>
-            <button onclick="mostrarSeccion('expedienteIntegral',this)">
-                🗂️ Expediente pedagógico integral
-            </button>
-
-            <button onclick="mostrarSeccion('docentes',this)">
-                👨‍🏫 Docentes
-            </button>
-            <button onclick="mostrarSeccion('asignaciones',this)">
-                📚 Carga académica
-            </button>
-
-            <button onclick="mostrarSeccion('horarios',this)">
-                🗓️ Horario escolar
-            </button>
-            <button onclick="mostrarSeccion('planificacion',this)">
-                📘 Planificación docente
-            </button>
-
-            <button onclick="mostrarSeccion('asistencia',this)">
-                📋 Asistencia
-            </button>
-
-            <button onclick="mostrarSeccion('calificaciones',this)">
-                📝 Calificaciones
-            </button>
-
-            <button onclick="mostrarSeccion('reportes',this)">
-                📊 Reportes
-            </button>
-            <button onclick="mostrarSeccion('reportesOficiales',this)">📑 Reportes oficiales avanzados</button>
-            
-            <button onclick="mostrarSeccion('boleta',this)">
-                📄 Boleta del estudiante
-            </button>
-            <button onclick="mostrarSeccion('matricula',this)">
-                🧾 Matrícula
-            </button>
-            <button onclick="mostrarSeccion('expediente',this)">
-                📁 Expediente
-            </button>
-            <button onclick="mostrarSeccion('reporteMatricula',this)">
-                📋 Reporte de matrícula
-            </button>
-            <button onclick="mostrarSeccion('rendimiento',this)">
-                📈 Rendimiento y promoción
-            </button>
-            <button onclick="mostrarSeccion('evaluacionAcademica',this)">
-                🎯 Evaluación académica
-            </button>
-            <button onclick="mostrarSeccion('perfilAcademico',this)">
-                🧑‍🎓 Perfil académico
-            </button>
-
-            <button onclick="mostrarSeccion('planesMejora',this)">
-                🛠️ Plan de mejora académica
-            </button>
-
-            <button onclick="mostrarSeccion('consolidacionEvaluacion',this)">
-                📋 Consolidación de evaluación
-            </button>
-            <button onclick="mostrarSeccion('historialAcademico',this)">
-                📚 Historial académico
-            </button>
-            <button onclick="mostrarSeccion('promocion',this)">
-                🎓 Promoción y traslado
-            </button>
-            <button onclick="mostrarSeccion('estadisticas',this)">
-                📊 Estadísticas y gráficos
+            <button onclick="mostrarSeccion('comunicacionesFamilificos
             </button>
 
             <button onclick="mostrarSeccion('cierreAnual',this)">
@@ -9530,7 +9407,7 @@ if ("serviceWorker" in navigator) {
 </script>
 
 
-<script src="./v11/santa-login.js?v=20261213-1"></script>
+<!-- Animaciones de bienvenida desactivadas: inicio de sesión normal -->
 <script src="./v11/matricula-inicial.js?v=20261213-3"></script>
 </body>
 </html>
