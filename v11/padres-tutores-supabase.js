@@ -59,10 +59,26 @@
     };
   }
 
+  // La sesión visual guardada en sessionStorage no garantiza que Supabase
+  // siga enviando un JWT. Verificar la sesión real evita consultas como anon.
+  async function ptVerificarSesionSupabase(client, ses) {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    const authSession = data?.session;
+    if (!authSession?.access_token || !authSession?.user?.id) {
+      throw new Error("La sesión segura de Supabase no está activa. Cierre sesión y vuelva a ingresar al sistema.");
+    }
+    if (String(authSession.user.id) !== String(ses.authUserId)) {
+      throw new Error("La sesión de Supabase no coincide con el usuario conectado. Cierre sesión y vuelva a ingresar.");
+    }
+    return authSession;
+  }
+
   async function NA_syncPadresTutores() {
     const client = await window.NA_init();
     const ses = ptSesion();
     if (!ses || !ses.authUserId) throw new Error("Debe iniciar sesión para sincronizar Padres y tutores.");
+    await ptVerificarSesionSupabase(client, ses);
 
     const { data, error } = await client.from("padres_tutores")
       .select("*")
