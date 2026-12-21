@@ -9019,7 +9019,13 @@ window.cargarEstudiantes=function(){
     lista=lista.filter(e=>String(e.codigo_centro||e.codigoCentro||ses.codigoCentro||"")===String(ses.codigoCentro||""));
   }
   if(buscar) lista=lista.filter(e=>[e.nombre,e.codigo,e.codigo_centro,e.codigoCentro,centroDe(e),e.nivel,e.grado,e.seccion,e.responsable,e.telefono,e.direccion,e.estado].join(" ").toLowerCase().includes(buscar));
-  tabla.innerHTML=lista.map((e,i)=>'<tr><td>'+String(i+1)+'</td><td>'+escaparHTML(e.nombre||"")+'</td><td>'+escaparHTML(e.codigo||"")+'</td><td data-columna="centro-educativo" style="min-width:190px;font-weight:600;">'+escaparHTML(centroDe(e))+'</td><td>'+escaparHTML(e.nivel||"")+'</td><td>'+escaparHTML(e.grado||"")+'</td><td>'+escaparHTML(e.seccion||"")+'</td><td>'+escaparHTML(e.responsable||"")+'</td><td>'+escaparHTML(e.estado||"Activo")+'</td><td><span style="color:#6b7280;font-size:12px;">Solo consulta</span></td></tr>').join("") || '<tr><td colspan="10" style="text-align:center;padding:20px;color:#777;">No hay estudiantes registrados para este centro.</td></tr>';
+  const esDirector=ses?.rol==="Director";
+  tabla.innerHTML=lista.map((e,i)=>{
+    const acciones=esDirector
+      ? '<button class="btn-warning" onclick="editarEstudiante('+Number(e.id)+')">✏️ Editar</button> <button class="btn-danger" onclick="eliminarEstudiante('+Number(e.id)+')">Eliminar</button>'
+      : '<span style="color:#6b7280;font-size:12px;">Solo consulta</span>';
+    return '<tr><td>'+String(i+1)+'</td><td>'+escaparHTML(e.nombre||"")+'</td><td>'+escaparHTML(e.codigo||"")+'</td><td data-columna="centro-educativo" style="min-width:190px;font-weight:600;">'+escaparHTML(centroDe(e))+'</td><td>'+escaparHTML(e.nivel||"")+'</td><td>'+escaparHTML(e.grado||"")+'</td><td>'+escaparHTML(e.seccion||"")+'</td><td>'+escaparHTML(e.responsable||"")+'</td><td>'+escaparHTML(e.estado||"Activo")+'</td><td>'+acciones+'</td></tr>';
+  }).join("") || '<tr><td colspan="10" style="text-align:center;padding:20px;color:#777;">No hay estudiantes registrados para este centro.</td></tr>';
 };
 window.cargarEstudiantesMatricula=function(){
   const select=document.getElementById("matEstudiante"); if(!select)return;
