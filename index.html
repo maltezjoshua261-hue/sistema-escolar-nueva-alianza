@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sistema Escolar Nueva Alianza</title>
-<meta name="theme-color" content="#102A43">
+<meta name="theme-color" content="#0284c7">
 <meta name="application-name" content="Sistema Escolar NER">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -762,6 +762,50 @@ body[data-imprimiendo="expedienteIntegral"] .section:not(#expedienteIntegral){di
   else activarMenuMovil();
 })();
 </script>
+
+<style id="NA-TEMA-CIELO-2026">
+/* V11 - Tema azul cielo. Solo presentación; no modifica módulos, permisos ni datos. */
+:root{
+  --na-cielo:#38bdf8;
+  --na-cielo-claro:#e0f2fe;
+  --na-azul:#0284c7;
+  --na-azul-profundo:#075985;
+  --na-azul-noche:#0c4a6e;
+}
+html{accent-color:var(--na-azul)!important}
+body{background:#f0f9ff}
+.login-container{background-color:var(--na-azul-noche)}
+#loginScreen{background-color:var(--na-azul-noche)!important}
+.login-box h1,.stat strong,.grafico-columna,.dash9-kpi span,
+.stat-cierre strong,.plan-resumen strong{color:var(--na-azul)!important}
+.login-box h1{color:var(--na-azul)!important}
+.sidebar{background:var(--na-azul-noche)!important}
+.logo{background:var(--na-azul-profundo)!important}
+.menu button:hover,.menu button.active{background:var(--na-azul)!important;color:#fff!important}
+.btn-primary{background:var(--na-azul)!important;color:#fff!important}
+button:focus-visible,input:focus,select:focus,textarea:focus{
+  outline:2px solid var(--na-cielo)!important;outline-offset:2px
+}
+th,.boleta-seccion-titulo{background:var(--na-azul-profundo)!important}
+.notice{border-left-color:var(--na-cielo)!important;background:var(--na-cielo-claro)!important}
+.grafico-columna{background:var(--na-cielo)!important}
+.control-header,.audit-header,.eval10-header,.v108-header{
+  background:linear-gradient(135deg,var(--na-azul-profundo),var(--na-cielo))!important
+}
+.dash9-header{background:linear-gradient(135deg,var(--na-azul-profundo),var(--na-azul),var(--na-cielo))!important}
+.plan-header,.v107-header{background:linear-gradient(135deg,var(--na-azul-profundo),var(--na-cielo))!important}
+.card h2,.dash9-panel h3,.doc-titulo,.doc-encabezado h1,
+.boleta-titulo,.doc-encabezado{color:var(--na-azul-profundo)}
+.boleta-encabezado,.doc-encabezado{border-color:var(--na-cielo)!important}
+input,select,textarea{border-color:#bae6fd}
+@media screen and (max-width:650px){
+  .sidebar{background:var(--na-azul-noche)!important}
+  .logo{background:var(--na-azul-profundo)!important}
+  .menu button:hover,.menu button.active{background:var(--na-azul)!important}
+  #naMobileMenuButton{background:var(--na-azul)!important}
+}
+</style>
+
 </head>
 
 <body>
