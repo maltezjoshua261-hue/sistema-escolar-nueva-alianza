@@ -8600,6 +8600,54 @@ async function NA_syncTodo(){
   }
   await Promise.all(sincronizaciones);
 }
+
+/* V11.32 — Sincronización en tiempo real entre sesiones autorizadas.
+   Los eventos notifican cambios; cada actualización vuelve a consultar Supabase
+   bajo RLS. Nunca se confía en el contenido del payload para modificar datos. */
+let NA_REALTIME_CHANNEL=null,NA_REALTIME_TIMER=null,NA_REALTIME_SYNCING=false,NA_REALTIME_PENDING=false;
+async function NA_detenerRealtime(){
+  if(NA_REALTIME_TIMER){clearTimeout(NA_REALTIME_TIMER);NA_REALTIME_TIMER=null;}
+  NA_REALTIME_PENDING=false;
+  const channel=NA_REALTIME_CHANNEL;NA_REALTIME_CHANNEL=null;
+  if(channel){try{const c=await NA_init();await c.removeChannel(channel);}catch(e){console.warn("Cierre Realtime:",e);}}
+}
+async function NA_procesarEventoRealtime(){
+  if(NA_REALTIME_SYNCING){NA_REALTIME_PENDING=true;return;}
+  NA_REALTIME_SYNCING=true;
+  try{
+    await NA_syncTodo();
+    if(typeof cargarTodo==="function")cargarTodo();
+    if(document.getElementById("padresTutores")?.classList.contains("active")){
+      if(typeof cargarEstudiantesPadresTutores==="function")cargarEstudiantesPadresTutores();
+      if(typeof cargarPadresTutores==="function")cargarPadresTutores();
+    }
+  }catch(e){console.error("No se pudo refrescar la información central:",e);}
+  finally{NA_REALTIME_SYNCING=false;if(NA_REALTIME_PENDING){NA_REALTIME_PENDING=false;NA_programarRealtime();}}
+}
+function NA_programarRealtime(){
+  if(NA_REALTIME_TIMER)clearTimeout(NA_REALTIME_TIMER);
+  NA_REALTIME_TIMER=setTimeout(function(){NA_REALTIME_TIMER=null;NA_procesarEventoRealtime();},450);
+}
+async function NA_iniciarRealtime(){
+  const ses=NA_sesion();if(!ses?.authUserId)return;
+  const c=await NA_init(),auth=await c.auth.getSession();
+  if(auth.error)throw auth.error;
+  if(!auth.data?.session?.user?.id||String(auth.data.session.user.id)!==String(ses.authUserId))
+    throw new Error("La sesión autenticada no coincide con el perfil escolar.");
+  if(NA_REALTIME_CHANNEL)return;
+  let channel=c.channel("na-live-"+ses.authUserId);
+  ["estudiantes","docentes","matriculas","asignaciones","asistencias","calificaciones","padres_tutores"].forEach(function(tabla){
+    channel=channel.on("postgres_changes",{event:"*",schema:"public",table:tabla},function(){NA_programarRealtime();});
+  });
+  NA_REALTIME_CHANNEL=channel.subscribe(function(status,error){
+    if(status==="SUBSCRIBED")console.info("Sistema Escolar: sincronización en tiempo real activa.");
+    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Conexión Realtime interrumpida temporalmente.",error||status);
+    else if(status==="CLOSED"&&NA_REALTIME_CHANNEL===channel)NA_REALTIME_CHANNEL=null;
+  });
+}
+window.NA_iniciarRealtime=NA_iniciarRealtime;
+window.NA_detenerRealtime=NA_detenerRealtime;
+
 // V11.31: permitir que el módulo de calificaciones solicite una sincronización central.
 window.NA_syncCalificaciones=NA_syncCalificaciones;
 
@@ -8617,6 +8665,7 @@ async function NA_login(){
     // Recupera primero los registros centrales; conserva cualquier caché local
     // hasta que cada consulta central haya terminado correctamente.
     await NA_syncTodo();
+    try{await NA_iniciarRealtime();}catch(rtError){console.warn("Realtime no disponible; se mantiene sincronización normal.",rtError);}
     document.getElementById("loginScreen").style.display="none";
     document.getElementById("app").style.display="flex";
     if(err)err.textContent="";
@@ -8628,6 +8677,8 @@ async function NA_login(){
   }
 }
 window.iniciarSesion=NA_login;
+const NA_cerrarSesionOriginal=window.cerrarSesion;
+if(typeof NA_cerrarSesionOriginal==="function")window.cerrarSesion=function(){NA_detenerRealtime();return NA_cerrarSesionOriginal.apply(this,arguments);};
 
 const oldGuardarEstudiante=window.guardarEstudiante;
 window.guardarEstudiante=async function(){
@@ -8993,6 +9044,7 @@ async function NA_restaurarSesion(){
     if(!s?.user)return;
     await NA_profile(s.user);
     await NA_syncTodo();
+    try{await NA_iniciarRealtime();}catch(rtError){console.warn("Realtime no disponible al restaurar sesión.",rtError);}
     document.getElementById("loginScreen").style.display="none";
     document.getElementById("app").style.display="flex";
     if(typeof aplicarPermisos==="function")aplicarPermisos();
