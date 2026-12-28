@@ -15,6 +15,7 @@ create table if not exists public.datos_modulos (
   constraint datos_modulos_modulo_chk check (
     modulo in (
       'expedientes',
+      'padres_tutores',
       'promociones',
       'horarios',
       'planificaciones',
@@ -104,3 +105,37 @@ grant select, insert, update on public.datos_modulos to authenticated;
 
 comment on table public.datos_modulos is
   'Almacenamiento centralizado por registro para modulos complementarios del Sistema Escolar Nueva Alianza. Las eliminaciones se representan mediante tombstones para evitar borrar datos por sincronizaciones incompletas.';
+
+
+-- Copiar los 12 registros familiares existentes a la nueva estructura central
+-- sin borrar ni alterar la tabla original. La restriccion UNIQUE hace la copia idempotente.
+insert into public.datos_modulos (
+  modulo, codigo_centro, registro_id, datos, eliminado, actualizado_en
+)
+select
+  'padres_tutores',
+  p.codigo_centro,
+  p.id::text,
+  jsonb_build_object(
+    'id', p.id::text,
+    'estudianteSupabaseId', p.estudiante_id::text,
+    'estudianteNombre', p.estudiante_nombre,
+    'codigo_centro', p.codigo_centro,
+    'anio', p.anio,
+    'parentesco', p.parentesco,
+    'nombre', p.nombre,
+    'cedula', p.cedula,
+    'telefono', p.telefono,
+    'correo', p.correo,
+    'ocupacion', p.ocupacion,
+    'direccion', p.direccion,
+    'emergencia', p.emergencia,
+    'telefonoEmergencia', p.telefono_emergencia,
+    'principal', p.principal,
+    'estado', p.estado,
+    'observacion', p.observacion
+  ),
+  false,
+  p.updated_at
+from public.padres_tutores p
+on conflict (modulo, codigo_centro, registro_id) do nothing;
